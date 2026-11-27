@@ -1,0 +1,67 @@
+import { describe, expect, it } from 'vitest';
+import { findRecipe, steps } from '../src/core/game.ts';
+import { batch, breakEven, haul, unit, type Ctx } from '../src/core/calc.ts';
+import { emptyMarket, type Market, type PricePoint } from '../src/core/market.ts';
+import { DEFAULT_SETTINGS, type Settings } from '../src/core/settings.ts';
+
+const now = Math.round(Date.now() / 60000);
+const pp = (sell: number, buy = 0): PricePoint => ({ sell, sellTs: now, buy, buyTs: now });
+function ctx(prices: Record<string, Record<string, PricePoint>>, s: Partial<Settings> = {}, volume: Market['volume'] = {}): Ctx {
+  return { m: { ...emptyMarket(), prices, volume }, s: { ...DEFAULT_SETTINGS, ...s }, ovr: {} };
+}
+
+describe('worked example from the Albion Online Grind refining guide', () => {
+  // 100 Steel Bars in Thetford, usage fee 960, Iron Ore 150, Bronze Bar 100, sold at 250 with a premium sell order
+  const c = ctx(
+    { T4_ORE: { Thetford: pp(150) }, T3_METALBAR: { Thetford: pp(100) }, T4_METALBAR: { Thetford: pp(250) } },
+    { fees: { Thetford: 960 }, daily: 0 },
+  );
+  const u = unit(c, findRecipe('ore', 4, 0)!, 'Thetford', 'Thetford', 'Thetford');
+
+  it('matches the return rates', () => {
+    expect(u.rrrN).toBeCloseTo(0.3671, 4);
+    expect(u.rrrF).toBeCloseTo(0.5392, 4);
+  });
+  it('charges 1,728 silver of station fee for 100 bars', () => expect(u.fee * 100).toBeCloseTo(1728, 6));
+  it('loses 3,669 without focus and makes 3,215 with it', () => {
+    expect((u.net - u.costN) * 100).toBeCloseTo(-3669, 0);
+    expect((u.net - u.costF) * 100).toBeCloseTo(3214, 0);
+  });
+  it('breaks even at 290 without focus and 216 with it', () => {
+    expect(breakEven(u.costN, u.sellCut)).toBe(290);
+    expect(breakEven(u.costF, u.sellCut)).toBe(216);
+  });
+});
+
+describe('enchanted stone', () => {
+  it('makes 4 plain blocks per craft at .2, so a quarter of the raw and focus per block', () => {
+    const c = ctx({ 'T4_ROCK_LEVEL2@2': { Bridgewatch: pp(10) } });
+    const r = findRecipe('rock', 4, 2)!;
+    const u = unit(c, r, 'Bridgewatch', 'Bridgewatch', 'Bridgewatch');
+    expect(r.out).toBe('T4_STONEBLOCK');
+    expect(u.rawQ).toBe(0.5);
+    expect(u.lowQ).toBe(1);
+    expect(u.focusU).toBe(13.5);
+  });
+});
+
+describe('hauling', () => {
+  it('measures the safe ring', () => {
+    expect(steps('Martlock', 'Bridgewatch')).toBe(1);
+    expect(steps('Martlock', 'Lymhurst')).toBe(2);
+    expect(steps('Fort Sterling', 'Thetford')).toBe(1);
+    expect(steps('Caerleon', 'Lymhurst')).toBeNull();
+  });
+  it('needs two Pork Pies for a 30-minute loaded leg', () => {
+    const c = ctx(
+      { T3_FIBER: { Martlock: pp(77) }, T2_CLOTH: { Martlock: pp(10) }, T3_CLOTH: { Lymhurst: pp(160) } },
+      { maxLoad: 4041, pie: true, stepMin: 15 },
+    );
+    const u = unit(c, findRecipe('fiber', 3, 0)!, 'Lymhurst', 'Martlock', 'Lymhurst');
+    const h = haul(c, u, batch(u, 1000));
+    expect(h.sIn).toBe(2);
+    expect(h.tIn).toBe(1);
+    expect(h.pies).toBe(2);
+    expect(h.longLeg).toBe(true);
+  });
+});

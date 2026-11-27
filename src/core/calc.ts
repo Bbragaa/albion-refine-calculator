@@ -13,6 +13,7 @@ export interface Quote {
   ts: number | null;            // epoch minutes the price was seen; null when you typed it
   perDay: number; avg: number;  // 7-day sales volume and average price in that city
   manual?: boolean; missing?: boolean;
+  avgFallback?: boolean;        // no live order to read right now; p is the 7-day average instead
 }
 
 export const BEST = 'best';
@@ -26,13 +27,15 @@ export function quote(ctx: Ctx, id: string, city: string, side: Side): Quote | n
   const base = { city, key: priceKey(id, city, side), perDay: v?.perDay ?? 0, avg: v?.avg ?? 0 };
   if (base.key in ctx.ovr) return { ...base, p: ctx.ovr[base.key], ts: null, manual: true };
   const d = ctx.m.prices[id]?.[city];
-  if (!d) return null;
   const fromSellOrders = side === 'buy' ? ctx.s.buyMode === 'direct' : ctx.s.sellMode === 'order';
-  let p = fromSellOrders ? d.sell : d.buy;
-  const ts = fromSellOrders ? d.sellTs : d.buyTs;
+  let p = d ? (fromSellOrders ? d.sell : d.buy) : 0;
+  const ts = d ? (fromSellOrders ? d.sellTs : d.buyTs) : null;
   // big batches go through several orders: "safe" prices them at the worse of the best order and the 7-day average
   if (p > 0 && ctx.s.basis === 'safe' && base.avg) p = side === 'buy' ? Math.max(p, base.avg) : Math.min(p, base.avg);
-  return p > 0 ? { ...base, p, ts } : null;
+  if (p > 0) return { ...base, p, ts };
+  // no live order to read right now (common for buy orders specifically): the 7-day average beats giving up
+  if (base.avg > 0) return { ...base, p: base.avg, ts: null, avgFallback: true };
+  return null;
 }
 
 /** Like quote(), but never null, and city BEST picks the best price on the safe ring. */

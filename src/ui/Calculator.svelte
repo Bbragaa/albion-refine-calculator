@@ -49,9 +49,10 @@
       <input id={q.key} type="number" min="0" value={q.missing ? '' : Math.round(q.p)} oninput={e => setPrice(q, e.currentTarget.value)} />
       <small>
         {#if q.missing}<span class="old">{t('noData')}</span>
+        {:else if q.avgFallback}<span class="old">{t('avgFallback')}</span>
         {:else if q.manual}{t('yourPrice')} · <button type="button" class="link" onclick={() => delete overrides[q.key]}>{t('useMarket')}</button>
         {:else}<span class={age(q.ts).cls}>{age(q.ts).txt}</span>{/if}
-        {#if q.avg} · {t('avg7', { p: money(q.avg) })}{/if}
+        {#if q.avg && !q.avgFallback} · {t('avg7', { p: money(q.avg) })}{/if}
       </small>
     </div>
   </div>

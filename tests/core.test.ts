@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { findRecipe, steps } from '../src/core/game.ts';
-import { batch, breakEven, haul, unit, type Ctx } from '../src/core/calc.ts';
+import { batch, breakEven, haul, quote, unit, type Ctx } from '../src/core/calc.ts';
 import { buyHere } from '../src/core/deals.ts';
 import { emptyMarket, type Market, type PricePoint } from '../src/core/market.ts';
 import { DEFAULT_SETTINGS, type Settings } from '../src/core/settings.ts';
@@ -64,6 +64,23 @@ describe('hauling', () => {
     expect(h.tIn).toBe(1);
     expect(h.pies).toBe(2);
     expect(h.longLeg).toBe(true);
+  });
+});
+
+describe('price falls back to the 7-day average', () => {
+  it('uses the average when there is no live order to read on that side', () => {
+    const c = ctx(
+      { T3_METALBAR: { Thetford: pp(0, 0) } },
+      {},
+      { T3_METALBAR: { Thetford: { perDay: 500, avg: 245 } } },
+    );
+    const q = quote(c, 'T3_METALBAR', 'Thetford', 'buy');
+    expect(q?.p).toBe(245);
+    expect(q?.avgFallback).toBe(true);
+    expect(q?.missing).toBeUndefined();
+  });
+  it('still reports missing when there is no price and no average either', () => {
+    expect(quote(ctx({}), 'T3_METALBAR', 'Thetford', 'buy')).toBeNull();
   });
 });
 

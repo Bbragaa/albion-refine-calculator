@@ -13,12 +13,12 @@
   const qty = $derived(Math.max(0, Math.floor(calc.qty || 0)));
   const b = $derived(batch(u, qty));
   const h = $derived(haul(ctx(), u, b));
-  const profit = $derived(b.profit - h.pieCost);
-  const invest = $derived(b.invest + h.pieCost);
+  const profit = $derived(b.profit - h.pieCost - h.tpCost);
+  const invest = $derived(b.invest + h.pieCost + h.tpCost);
   // is it worth loading past 100%? compare both ways regardless of the current setting
   const hNormal = $derived(haulWith(ctx(), u, b, false));
   const hOver = $derived(haulWith(ctx(), u, b, true));
-  const perHour = (hh: typeof h) => (hh.hours > 0 ? `${money((b.profit - hh.pieCost) / hh.hours)}/h` : '—');
+  const perHour = (hh: typeof h) => (hh.hours > 0 ? `${money((b.profit - hh.pieCost - hh.tpCost) / hh.hours)}/h` : '—');
   // stacked refining: what the lower-tier input costs if you refine it yourself here
   const lowerRecipe = $derived(r.low ? recipes.find(x => x.out === r.low) : undefined);
   const make = $derived(lowerRecipe ? unit(ctx(), lowerRecipe, refineCity, city(calc.buy), city(calc.sell)) : null);
@@ -133,6 +133,7 @@
       <dt>{t('materials')}</dt><dd>{money(b.used * u.matGross)}</dd>
       <dt>{t('stationFee', { fee: money(settings.fees[refineCity] ?? 960) })}</dt><dd>{money(qty * u.fee)}</dd>
       {#if h.pies}<dt>{t('pies', { n: h.pies })}</dt><dd>{money(h.pieCost)}</dd>{/if}
+      {#if h.tpCost}<dt>{t('tpBackCost', { n: h.tIn + h.tOut })}</dt><dd>{money(h.tpCost)}</dd>{/if}
       <dt><b>{t('youSpend')}</b></dt><dd><b>{money(invest)}</b></dd>
       <dt>{t('saleValue')}</dt><dd>{money(qty * u.out.p)}</dd>
       <dt>{t('marketFees', { p: pct(u.sellCut) })}</dt><dd>−{money(qty * u.out.p * u.sellCut)}</dd>

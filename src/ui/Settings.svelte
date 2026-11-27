@@ -55,6 +55,9 @@
     <Num label={t('pieCost')} bind:value={settings.pieCost} step={100} />
     <Toggle bind:checked={settings.over} label={t('overload')} />
     <p class="hint">{capacity(settings) > 0 ? t('capNote', { kg: money(capacity(settings)) }) : t('setMaxLoad')}</p>
+    <Toggle bind:checked={settings.tpBack} label={t('tpBack')} />
+    <Num label={t('tpCost')} bind:value={settings.tpCost} step={1000} />
+    <p class="hint">{t('tpBackHint')}</p>
     <span class="label">{t('backpacks')}</span>
     <div class="bp-grid">
       {#each RES_KEYS as k (k)}

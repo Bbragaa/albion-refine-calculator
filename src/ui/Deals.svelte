@@ -41,7 +41,7 @@
         {#if d.h.sellFar}<li>{t('stepHaul', { city: d.u.out.city, n: d.h.tOut, kg: money(d.h.outKg) })} <span class="hop" class:far={d.h.sOut > 1}>{hop(d.h.sOut)}</span></li>{/if}
         <li>{t('stepSell', { p: money(d.u.out.p), city: d.u.out.city, vol: money(d.u.out.perDay) })}</li>
       </ol>
-      <p class="hint">{t('timeLine', { h: one(OVERHEAD_H + d.h.hours), ph: money(d.perHour) })}{d.h.pies ? ' · ' + t('piesCounted', { n: d.h.pies }) : ''}</p>
+      <p class="hint">{t('timeLine', { h: one(OVERHEAD_H + d.h.hours), ph: money(d.perHour) })}{d.h.pies ? ' · ' + t('piesCounted', { n: d.h.pies }) : ''}{d.h.tpCost ? ' · ' + t('tpBackCost', { n: d.h.tIn + d.h.tOut }) : ''}</p>
       <button type="button" class="btn ghost" onclick={() => openInCalculator(d.u, d.b.qty)}>{t('openCalc')}</button>
     </article>
   {/each}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { findRecipe, steps } from '../src/core/game.ts';
-import { batch, breakEven, haul, quote, unit, type Ctx } from '../src/core/calc.ts';
+import { batch, breakEven, haul, haulWith, quote, unit, type Ctx } from '../src/core/calc.ts';
 import { buyHere } from '../src/core/deals.ts';
 import { emptyMarket, type Market, type PricePoint } from '../src/core/market.ts';
 import { DEFAULT_SETTINGS, type Settings } from '../src/core/settings.ts';
@@ -64,6 +64,18 @@ describe('hauling', () => {
     expect(h.tIn).toBe(1);
     expect(h.pies).toBe(2);
     expect(h.longLeg).toBe(true);
+  });
+  it('trades fewer trips for a slower loaded leg when overloaded', () => {
+    const c = ctx(
+      { T3_FIBER: { Martlock: pp(77) }, T2_CLOTH: { Martlock: pp(10) }, T3_CLOTH: { Lymhurst: pp(160) } },
+      { maxLoad: 4041, pie: false, stepMin: 15 },
+    );
+    const u = unit(c, findRecipe('fiber', 3, 0)!, 'Lymhurst', 'Martlock', 'Lymhurst');
+    const b = batch(u, 1000);
+    const normal = haulWith(c, u, b, false), over = haulWith(c, u, b, true);
+    expect(over.cap).toBeGreaterThan(normal.cap);
+    expect(over.tIn).toBeLessThanOrEqual(normal.tIn);
+    expect(over.hours).toBeGreaterThan(normal.hours);   // same trip count here, but the loaded leg is slower
   });
 });
 

@@ -129,6 +129,9 @@ export interface Haul {
   pies: number; pieCost: number; longLeg: boolean; backpack: boolean;
 }
 
+/** Same haul, but with `over` forced one way or the other — lets the UI compare both load strategies. */
+export const haulWith = (ctx: Ctx, u: Unit, b: Batch, over: boolean): Haul => haul({ ...ctx, s: { ...ctx.s, over } }, u, b);
+
 export function haul(ctx: Ctx, u: Unit, b: Batch): Haul {
   const s = ctx.s, r = u.r;
   const rawKg = weightOf(r.raw) * ((s.backpacks[r.res] ?? 0) >= r.t ? 0.7 : 1);   // harvester backpack: raw 30% lighter
@@ -141,13 +144,14 @@ export function haul(ctx: Ctx, u: Unit, b: Batch): Haul {
   const sIn = Math.max(sRaw ?? 0, sLow ?? 0), sOut = sOutN ?? 0;
   const tripsFor = (kg: number) => cap > 0 ? Math.ceil(kg / cap) : 1;   // max load not set yet: assume one trip per leg
   const tIn = buyFar ? tripsFor(inKg) : 0, tOut = sellFar ? tripsFor(outKg) : 0;
+  const loadedStepMin = s.stepMin * (s.over ? 1.25 : 1);   // 80% speed while overloaded, only on the loaded leg
   // a Pork Pie lasts 30 min: each loaded leg needs ceil((leg + 5 min to load up) / 30) of them
-  const legMin = (far: boolean, n: number) => far && safe ? n * s.stepMin : 0;
+  const legMin = (far: boolean, n: number) => far && safe ? n * loadedStepMin : 0;
   const pieLeg = (m: number) => m ? Math.ceil((m + 5) / 30) : 0;
   const pies = s.pie && safe ? tIn * pieLeg(legMin(buyFar, sIn)) + tOut * pieLeg(legMin(sellFar, sOut)) : 0;
   return {
     nRaw, nLow, inKg, outKg, cap, buyFar, sellFar, sIn, sOut, safe, tIn, tOut, trips: tIn + tOut,
-    hours: safe ? (tIn * sIn + tOut * sOut) * 2 * s.stepMin / 60 : NaN,   // round trips, loaded one way
+    hours: safe ? (tIn * sIn + tOut * sOut) * (loadedStepMin + s.stepMin) / 60 : NaN,   // loaded one way, empty back at normal speed
     sets: cap > 0 ? Math.floor(cap / (u.rawQ * rawKg + u.lowQ * lowKg)) : 0,
     pies, pieCost: pies * s.pieCost,
     longLeg: s.pie && Math.max(legMin(buyFar, sIn), legMin(sellFar, sOut)) + 5 > 30,

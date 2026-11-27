@@ -3,6 +3,29 @@
 A running log of the non-obvious design decisions in this project and why they were
 made — not a changelog of what changed, but of why. Newest first.
 
+## 2026-11-27 — Price trust and batch size are independent, not one toggle
+
+**Decision:** in `quote()` (`src/core/calc.ts`), a big batch always blends its price
+toward the 7-day average as it works through the order book — in both the Live and
+Safe basis modes, proportionally to how much of a typical day's volume the batch
+represents, saturating at one full day. The Live/Safe setting no longer has anything
+to do with batch size; it only decides what happens when the single live order is
+itself far (more than 30%) from its own 7-day average: Live still prices from it
+anyway, Safe substitutes the average instead.
+
+**Why:** the previous version conflated two different concerns under one switch —
+"this specific price looks like an outlier" and "I'm trading enough to move the
+market" — so turning on "safer for big batches" jumped every price, even for a
+10-unit order against a market that trades 10,000 a day, straight to the worst case.
+Splitting them means a small order is priced close to what's actually on screen
+regardless of the toggle, and a large order realistically approaches the average
+regardless of it too; the toggle is left to do the one job its name describes.
+
+**Alternatives considered:** keeping batch-size scaling inside the toggle (so "Safe"
+alone would both distrust outliers and scale with size) was simpler to implement but
+kept the same conflation that caused the complaint, just with a smoother curve
+instead of a hard jump.
+
 ## 2026-11-27 — City specializations confirmed in-game, not just from guides
 
 **Decision:** `BONUS_CITY` (`src/core/game.ts`) maps Ore→Thetford, Wood→Fort Sterling,

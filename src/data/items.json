@@ -1,0 +1,2924 @@
+{
+ "source": "github.com/ao-data/ao-bin-dumps",
+ "recipes": [
+  {
+   "res": "fiber",
+   "t": 2,
+   "e": 0,
+   "out": "T2_CLOTH",
+   "amount": 1,
+   "raw": "T2_FIBER",
+   "rawN": 1,
+   "low": null,
+   "lowN": 0,
+   "focus": 18,
+   "value": 4
+  },
+  {
+   "res": "fiber",
+   "t": 3,
+   "e": 0,
+   "out": "T3_CLOTH",
+   "amount": 1,
+   "raw": "T3_FIBER",
+   "rawN": 2,
+   "low": "T2_CLOTH",
+   "lowN": 1,
+   "focus": 31,
+   "value": 8
+  },
+  {
+   "res": "fiber",
+   "t": 4,
+   "e": 0,
+   "out": "T4_CLOTH",
+   "amount": 1,
+   "raw": "T4_FIBER",
+   "rawN": 2,
+   "low": "T3_CLOTH",
+   "lowN": 1,
+   "focus": 54,
+   "value": 16
+  },
+  {
+   "res": "fiber",
+   "t": 4,
+   "e": 1,
+   "out": "T4_CLOTH_LEVEL1@1",
+   "amount": 1,
+   "raw": "T4_FIBER_LEVEL1@1",
+   "rawN": 2,
+   "low": "T3_CLOTH",
+   "lowN": 1,
+   "focus": 94,
+   "value": 32
+  },
+  {
+   "res": "fiber",
+   "t": 4,
+   "e": 2,
+   "out": "T4_CLOTH_LEVEL2@2",
+   "amount": 1,
+   "raw": "T4_FIBER_LEVEL2@2",
+   "rawN": 2,
+   "low": "T3_CLOTH",
+   "lowN": 1,
+   "focus": 164,
+   "value": 64
+  },
+  {
+   "res": "fiber",
+   "t": 4,
+   "e": 3,
+   "out": "T4_CLOTH_LEVEL3@3",
+   "amount": 1,
+   "raw": "T4_FIBER_LEVEL3@3",
+   "rawN": 2,
+   "low": "T3_CLOTH",
+   "lowN": 1,
+   "focus": 287,
+   "value": 128
+  },
+  {
+   "res": "fiber",
+   "t": 4,
+   "e": 4,
+   "out": "T4_CLOTH_LEVEL4@4",
+   "amount": 1,
+   "raw": "T4_FIBER_LEVEL4@4",
+   "rawN": 2,
+   "low": "T3_CLOTH",
+   "lowN": 1,
+   "focus": 503,
+   "value": 256
+  },
+  {
+   "res": "fiber",
+   "t": 5,
+   "e": 0,
+   "out": "T5_CLOTH",
+   "amount": 1,
+   "raw": "T5_FIBER",
+   "rawN": 3,
+   "low": "T4_CLOTH",
+   "lowN": 1,
+   "focus": 94,
+   "value": 32
+  },
+  {
+   "res": "fiber",
+   "t": 5,
+   "e": 1,
+   "out": "T5_CLOTH_LEVEL1@1",
+   "amount": 1,
+   "raw": "T5_FIBER_LEVEL1@1",
+   "rawN": 3,
+   "low": "T4_CLOTH_LEVEL1@1",
+   "lowN": 1,
+   "focus": 164,
+   "value": 64
+  },
+  {
+   "res": "fiber",
+   "t": 5,
+   "e": 2,
+   "out": "T5_CLOTH_LEVEL2@2",
+   "amount": 1,
+   "raw": "T5_FIBER_LEVEL2@2",
+   "rawN": 3,
+   "low": "T4_CLOTH_LEVEL2@2",
+   "lowN": 1,
+   "focus": 287,
+   "value": 128
+  },
+  {
+   "res": "fiber",
+   "t": 5,
+   "e": 3,
+   "out": "T5_CLOTH_LEVEL3@3",
+   "amount": 1,
+   "raw": "T5_FIBER_LEVEL3@3",
+   "rawN": 3,
+   "low": "T4_CLOTH_LEVEL3@3",
+   "lowN": 1,
+   "focus": 503,
+   "value": 256
+  },
+  {
+   "res": "fiber",
+   "t": 5,
+   "e": 4,
+   "out": "T5_CLOTH_LEVEL4@4",
+   "amount": 1,
+   "raw": "T5_FIBER_LEVEL4@4",
+   "rawN": 3,
+   "low": "T4_CLOTH_LEVEL4@4",
+   "lowN": 1,
+   "focus": 880,
+   "value": 512
+  },
+  {
+   "res": "fiber",
+   "t": 6,
+   "e": 0,
+   "out": "T6_CLOTH",
+   "amount": 1,
+   "raw": "T6_FIBER",
+   "rawN": 4,
+   "low": "T5_CLOTH",
+   "lowN": 1,
+   "focus": 164,
+   "value": 64
+  },
+  {
+   "res": "fiber",
+   "t": 6,
+   "e": 1,
+   "out": "T6_CLOTH_LEVEL1@1",
+   "amount": 1,
+   "raw": "T6_FIBER_LEVEL1@1",
+   "rawN": 4,
+   "low": "T5_CLOTH_LEVEL1@1",
+   "lowN": 1,
+   "focus": 287,
+   "value": 128
+  },
+  {
+   "res": "fiber",
+   "t": 6,
+   "e": 2,
+   "out": "T6_CLOTH_LEVEL2@2",
+   "amount": 1,
+   "raw": "T6_FIBER_LEVEL2@2",
+   "rawN": 4,
+   "low": "T5_CLOTH_LEVEL2@2",
+   "lowN": 1,
+   "focus": 503,
+   "value": 256
+  },
+  {
+   "res": "fiber",
+   "t": 6,
+   "e": 3,
+   "out": "T6_CLOTH_LEVEL3@3",
+   "amount": 1,
+   "raw": "T6_FIBER_LEVEL3@3",
+   "rawN": 4,
+   "low": "T5_CLOTH_LEVEL3@3",
+   "lowN": 1,
+   "focus": 880,
+   "value": 512
+  },
+  {
+   "res": "fiber",
+   "t": 6,
+   "e": 4,
+   "out": "T6_CLOTH_LEVEL4@4",
+   "amount": 1,
+   "raw": "T6_FIBER_LEVEL4@4",
+   "rawN": 4,
+   "low": "T5_CLOTH_LEVEL4@4",
+   "lowN": 1,
+   "focus": 1539,
+   "value": 1024
+  },
+  {
+   "res": "fiber",
+   "t": 7,
+   "e": 0,
+   "out": "T7_CLOTH",
+   "amount": 1,
+   "raw": "T7_FIBER",
+   "rawN": 5,
+   "low": "T6_CLOTH",
+   "lowN": 1,
+   "focus": 287,
+   "value": 128
+  },
+  {
+   "res": "fiber",
+   "t": 7,
+   "e": 1,
+   "out": "T7_CLOTH_LEVEL1@1",
+   "amount": 1,
+   "raw": "T7_FIBER_LEVEL1@1",
+   "rawN": 5,
+   "low": "T6_CLOTH_LEVEL1@1",
+   "lowN": 1,
+   "focus": 503,
+   "value": 256
+  },
+  {
+   "res": "fiber",
+   "t": 7,
+   "e": 2,
+   "out": "T7_CLOTH_LEVEL2@2",
+   "amount": 1,
+   "raw": "T7_FIBER_LEVEL2@2",
+   "rawN": 5,
+   "low": "T6_CLOTH_LEVEL2@2",
+   "lowN": 1,
+   "focus": 880,
+   "value": 512
+  },
+  {
+   "res": "fiber",
+   "t": 7,
+   "e": 3,
+   "out": "T7_CLOTH_LEVEL3@3",
+   "amount": 1,
+   "raw": "T7_FIBER_LEVEL3@3",
+   "rawN": 5,
+   "low": "T6_CLOTH_LEVEL3@3",
+   "lowN": 1,
+   "focus": 1539,
+   "value": 1024
+  },
+  {
+   "res": "fiber",
+   "t": 7,
+   "e": 4,
+   "out": "T7_CLOTH_LEVEL4@4",
+   "amount": 1,
+   "raw": "T7_FIBER_LEVEL4@4",
+   "rawN": 5,
+   "low": "T6_CLOTH_LEVEL4@4",
+   "lowN": 1,
+   "focus": 2694,
+   "value": 2048
+  },
+  {
+   "res": "fiber",
+   "t": 8,
+   "e": 0,
+   "out": "T8_CLOTH",
+   "amount": 1,
+   "raw": "T8_FIBER",
+   "rawN": 5,
+   "low": "T7_CLOTH",
+   "lowN": 1,
+   "focus": 503,
+   "value": 256
+  },
+  {
+   "res": "fiber",
+   "t": 8,
+   "e": 1,
+   "out": "T8_CLOTH_LEVEL1@1",
+   "amount": 1,
+   "raw": "T8_FIBER_LEVEL1@1",
+   "rawN": 5,
+   "low": "T7_CLOTH_LEVEL1@1",
+   "lowN": 1,
+   "focus": 880,
+   "value": 512
+  },
+  {
+   "res": "fiber",
+   "t": 8,
+   "e": 2,
+   "out": "T8_CLOTH_LEVEL2@2",
+   "amount": 1,
+   "raw": "T8_FIBER_LEVEL2@2",
+   "rawN": 5,
+   "low": "T7_CLOTH_LEVEL2@2",
+   "lowN": 1,
+   "focus": 1539,
+   "value": 1024
+  },
+  {
+   "res": "fiber",
+   "t": 8,
+   "e": 3,
+   "out": "T8_CLOTH_LEVEL3@3",
+   "amount": 1,
+   "raw": "T8_FIBER_LEVEL3@3",
+   "rawN": 5,
+   "low": "T7_CLOTH_LEVEL3@3",
+   "lowN": 1,
+   "focus": 2694,
+   "value": 2048
+  },
+  {
+   "res": "fiber",
+   "t": 8,
+   "e": 4,
+   "out": "T8_CLOTH_LEVEL4@4",
+   "amount": 1,
+   "raw": "T8_FIBER_LEVEL4@4",
+   "rawN": 5,
+   "low": "T7_CLOTH_LEVEL4@4",
+   "lowN": 1,
+   "focus": 4714,
+   "value": 4096
+  },
+  {
+   "res": "hide",
+   "t": 2,
+   "e": 0,
+   "out": "T2_LEATHER",
+   "amount": 1,
+   "raw": "T2_HIDE",
+   "rawN": 1,
+   "low": null,
+   "lowN": 0,
+   "focus": 18,
+   "value": 4
+  },
+  {
+   "res": "hide",
+   "t": 3,
+   "e": 0,
+   "out": "T3_LEATHER",
+   "amount": 1,
+   "raw": "T3_HIDE",
+   "rawN": 2,
+   "low": "T2_LEATHER",
+   "lowN": 1,
+   "focus": 31,
+   "value": 8
+  },
+  {
+   "res": "hide",
+   "t": 4,
+   "e": 0,
+   "out": "T4_LEATHER",
+   "amount": 1,
+   "raw": "T4_HIDE",
+   "rawN": 2,
+   "low": "T3_LEATHER",
+   "lowN": 1,
+   "focus": 54,
+   "value": 16
+  },
+  {
+   "res": "hide",
+   "t": 4,
+   "e": 1,
+   "out": "T4_LEATHER_LEVEL1@1",
+   "amount": 1,
+   "raw": "T4_HIDE_LEVEL1@1",
+   "rawN": 2,
+   "low": "T3_LEATHER",
+   "lowN": 1,
+   "focus": 94,
+   "value": 32
+  },
+  {
+   "res": "hide",
+   "t": 4,
+   "e": 2,
+   "out": "T4_LEATHER_LEVEL2@2",
+   "amount": 1,
+   "raw": "T4_HIDE_LEVEL2@2",
+   "rawN": 2,
+   "low": "T3_LEATHER",
+   "lowN": 1,
+   "focus": 164,
+   "value": 64
+  },
+  {
+   "res": "hide",
+   "t": 4,
+   "e": 3,
+   "out": "T4_LEATHER_LEVEL3@3",
+   "amount": 1,
+   "raw": "T4_HIDE_LEVEL3@3",
+   "rawN": 2,
+   "low": "T3_LEATHER",
+   "lowN": 1,
+   "focus": 287,
+   "value": 128
+  },
+  {
+   "res": "hide",
+   "t": 4,
+   "e": 4,
+   "out": "T4_LEATHER_LEVEL4@4",
+   "amount": 1,
+   "raw": "T4_HIDE_LEVEL4@4",
+   "rawN": 2,
+   "low": "T3_LEATHER",
+   "lowN": 1,
+   "focus": 503,
+   "value": 256
+  },
+  {
+   "res": "hide",
+   "t": 5,
+   "e": 0,
+   "out": "T5_LEATHER",
+   "amount": 1,
+   "raw": "T5_HIDE",
+   "rawN": 3,
+   "low": "T4_LEATHER",
+   "lowN": 1,
+   "focus": 94,
+   "value": 32
+  },
+  {
+   "res": "hide",
+   "t": 5,
+   "e": 1,
+   "out": "T5_LEATHER_LEVEL1@1",
+   "amount": 1,
+   "raw": "T5_HIDE_LEVEL1@1",
+   "rawN": 3,
+   "low": "T4_LEATHER_LEVEL1@1",
+   "lowN": 1,
+   "focus": 164,
+   "value": 64
+  },
+  {
+   "res": "hide",
+   "t": 5,
+   "e": 2,
+   "out": "T5_LEATHER_LEVEL2@2",
+   "amount": 1,
+   "raw": "T5_HIDE_LEVEL2@2",
+   "rawN": 3,
+   "low": "T4_LEATHER_LEVEL2@2",
+   "lowN": 1,
+   "focus": 287,
+   "value": 128
+  },
+  {
+   "res": "hide",
+   "t": 5,
+   "e": 3,
+   "out": "T5_LEATHER_LEVEL3@3",
+   "amount": 1,
+   "raw": "T5_HIDE_LEVEL3@3",
+   "rawN": 3,
+   "low": "T4_LEATHER_LEVEL3@3",
+   "lowN": 1,
+   "focus": 503,
+   "value": 256
+  },
+  {
+   "res": "hide",
+   "t": 5,
+   "e": 4,
+   "out": "T5_LEATHER_LEVEL4@4",
+   "amount": 1,
+   "raw": "T5_HIDE_LEVEL4@4",
+   "rawN": 3,
+   "low": "T4_LEATHER_LEVEL4@4",
+   "lowN": 1,
+   "focus": 880,
+   "value": 512
+  },
+  {
+   "res": "hide",
+   "t": 6,
+   "e": 0,
+   "out": "T6_LEATHER",
+   "amount": 1,
+   "raw": "T6_HIDE",
+   "rawN": 4,
+   "low": "T5_LEATHER",
+   "lowN": 1,
+   "focus": 164,
+   "value": 64
+  },
+  {
+   "res": "hide",
+   "t": 6,
+   "e": 1,
+   "out": "T6_LEATHER_LEVEL1@1",
+   "amount": 1,
+   "raw": "T6_HIDE_LEVEL1@1",
+   "rawN": 4,
+   "low": "T5_LEATHER_LEVEL1@1",
+   "lowN": 1,
+   "focus": 287,
+   "value": 128
+  },
+  {
+   "res": "hide",
+   "t": 6,
+   "e": 2,
+   "out": "T6_LEATHER_LEVEL2@2",
+   "amount": 1,
+   "raw": "T6_HIDE_LEVEL2@2",
+   "rawN": 4,
+   "low": "T5_LEATHER_LEVEL2@2",
+   "lowN": 1,
+   "focus": 503,
+   "value": 256
+  },
+  {
+   "res": "hide",
+   "t": 6,
+   "e": 3,
+   "out": "T6_LEATHER_LEVEL3@3",
+   "amount": 1,
+   "raw": "T6_HIDE_LEVEL3@3",
+   "rawN": 4,
+   "low": "T5_LEATHER_LEVEL3@3",
+   "lowN": 1,
+   "focus": 880,
+   "value": 512
+  },
+  {
+   "res": "hide",
+   "t": 6,
+   "e": 4,
+   "out": "T6_LEATHER_LEVEL4@4",
+   "amount": 1,
+   "raw": "T6_HIDE_LEVEL4@4",
+   "rawN": 4,
+   "low": "T5_LEATHER_LEVEL4@4",
+   "lowN": 1,
+   "focus": 1539,
+   "value": 1024
+  },
+  {
+   "res": "hide",
+   "t": 7,
+   "e": 0,
+   "out": "T7_LEATHER",
+   "amount": 1,
+   "raw": "T7_HIDE",
+   "rawN": 5,
+   "low": "T6_LEATHER",
+   "lowN": 1,
+   "focus": 287,
+   "value": 128
+  },
+  {
+   "res": "hide",
+   "t": 7,
+   "e": 1,
+   "out": "T7_LEATHER_LEVEL1@1",
+   "amount": 1,
+   "raw": "T7_HIDE_LEVEL1@1",
+   "rawN": 5,
+   "low": "T6_LEATHER_LEVEL1@1",
+   "lowN": 1,
+   "focus": 503,
+   "value": 256
+  },
+  {
+   "res": "hide",
+   "t": 7,
+   "e": 2,
+   "out": "T7_LEATHER_LEVEL2@2",
+   "amount": 1,
+   "raw": "T7_HIDE_LEVEL2@2",
+   "rawN": 5,
+   "low": "T6_LEATHER_LEVEL2@2",
+   "lowN": 1,
+   "focus": 880,
+   "value": 512
+  },
+  {
+   "res": "hide",
+   "t": 7,
+   "e": 3,
+   "out": "T7_LEATHER_LEVEL3@3",
+   "amount": 1,
+   "raw": "T7_HIDE_LEVEL3@3",
+   "rawN": 5,
+   "low": "T6_LEATHER_LEVEL3@3",
+   "lowN": 1,
+   "focus": 1539,
+   "value": 1024
+  },
+  {
+   "res": "hide",
+   "t": 7,
+   "e": 4,
+   "out": "T7_LEATHER_LEVEL4@4",
+   "amount": 1,
+   "raw": "T7_HIDE_LEVEL4@4",
+   "rawN": 5,
+   "low": "T6_LEATHER_LEVEL4@4",
+   "lowN": 1,
+   "focus": 2694,
+   "value": 2048
+  },
+  {
+   "res": "hide",
+   "t": 8,
+   "e": 0,
+   "out": "T8_LEATHER",
+   "amount": 1,
+   "raw": "T8_HIDE",
+   "rawN": 5,
+   "low": "T7_LEATHER",
+   "lowN": 1,
+   "focus": 503,
+   "value": 256
+  },
+  {
+   "res": "hide",
+   "t": 8,
+   "e": 1,
+   "out": "T8_LEATHER_LEVEL1@1",
+   "amount": 1,
+   "raw": "T8_HIDE_LEVEL1@1",
+   "rawN": 5,
+   "low": "T7_LEATHER_LEVEL1@1",
+   "lowN": 1,
+   "focus": 880,
+   "value": 512
+  },
+  {
+   "res": "hide",
+   "t": 8,
+   "e": 2,
+   "out": "T8_LEATHER_LEVEL2@2",
+   "amount": 1,
+   "raw": "T8_HIDE_LEVEL2@2",
+   "rawN": 5,
+   "low": "T7_LEATHER_LEVEL2@2",
+   "lowN": 1,
+   "focus": 1539,
+   "value": 1024
+  },
+  {
+   "res": "hide",
+   "t": 8,
+   "e": 3,
+   "out": "T8_LEATHER_LEVEL3@3",
+   "amount": 1,
+   "raw": "T8_HIDE_LEVEL3@3",
+   "rawN": 5,
+   "low": "T7_LEATHER_LEVEL3@3",
+   "lowN": 1,
+   "focus": 2694,
+   "value": 2048
+  },
+  {
+   "res": "hide",
+   "t": 8,
+   "e": 4,
+   "out": "T8_LEATHER_LEVEL4@4",
+   "amount": 1,
+   "raw": "T8_HIDE_LEVEL4@4",
+   "rawN": 5,
+   "low": "T7_LEATHER_LEVEL4@4",
+   "lowN": 1,
+   "focus": 4714,
+   "value": 4096
+  },
+  {
+   "res": "ore",
+   "t": 2,
+   "e": 0,
+   "out": "T2_METALBAR",
+   "amount": 1,
+   "raw": "T2_ORE",
+   "rawN": 1,
+   "low": null,
+   "lowN": 0,
+   "focus": 18,
+   "value": 4
+  },
+  {
+   "res": "ore",
+   "t": 3,
+   "e": 0,
+   "out": "T3_METALBAR",
+   "amount": 1,
+   "raw": "T3_ORE",
+   "rawN": 2,
+   "low": "T2_METALBAR",
+   "lowN": 1,
+   "focus": 31,
+   "value": 8
+  },
+  {
+   "res": "ore",
+   "t": 4,
+   "e": 0,
+   "out": "T4_METALBAR",
+   "amount": 1,
+   "raw": "T4_ORE",
+   "rawN": 2,
+   "low": "T3_METALBAR",
+   "lowN": 1,
+   "focus": 54,
+   "value": 16
+  },
+  {
+   "res": "ore",
+   "t": 4,
+   "e": 1,
+   "out": "T4_METALBAR_LEVEL1@1",
+   "amount": 1,
+   "raw": "T4_ORE_LEVEL1@1",
+   "rawN": 2,
+   "low": "T3_METALBAR",
+   "lowN": 1,
+   "focus": 94,
+   "value": 32
+  },
+  {
+   "res": "ore",
+   "t": 4,
+   "e": 2,
+   "out": "T4_METALBAR_LEVEL2@2",
+   "amount": 1,
+   "raw": "T4_ORE_LEVEL2@2",
+   "rawN": 2,
+   "low": "T3_METALBAR",
+   "lowN": 1,
+   "focus": 164,
+   "value": 64
+  },
+  {
+   "res": "ore",
+   "t": 4,
+   "e": 3,
+   "out": "T4_METALBAR_LEVEL3@3",
+   "amount": 1,
+   "raw": "T4_ORE_LEVEL3@3",
+   "rawN": 2,
+   "low": "T3_METALBAR",
+   "lowN": 1,
+   "focus": 287,
+   "value": 128
+  },
+  {
+   "res": "ore",
+   "t": 4,
+   "e": 4,
+   "out": "T4_METALBAR_LEVEL4@4",
+   "amount": 1,
+   "raw": "T4_ORE_LEVEL4@4",
+   "rawN": 2,
+   "low": "T3_METALBAR",
+   "lowN": 1,
+   "focus": 503,
+   "value": 256
+  },
+  {
+   "res": "ore",
+   "t": 5,
+   "e": 0,
+   "out": "T5_METALBAR",
+   "amount": 1,
+   "raw": "T5_ORE",
+   "rawN": 3,
+   "low": "T4_METALBAR",
+   "lowN": 1,
+   "focus": 94,
+   "value": 32
+  },
+  {
+   "res": "ore",
+   "t": 5,
+   "e": 1,
+   "out": "T5_METALBAR_LEVEL1@1",
+   "amount": 1,
+   "raw": "T5_ORE_LEVEL1@1",
+   "rawN": 3,
+   "low": "T4_METALBAR_LEVEL1@1",
+   "lowN": 1,
+   "focus": 164,
+   "value": 64
+  },
+  {
+   "res": "ore",
+   "t": 5,
+   "e": 2,
+   "out": "T5_METALBAR_LEVEL2@2",
+   "amount": 1,
+   "raw": "T5_ORE_LEVEL2@2",
+   "rawN": 3,
+   "low": "T4_METALBAR_LEVEL2@2",
+   "lowN": 1,
+   "focus": 287,
+   "value": 128
+  },
+  {
+   "res": "ore",
+   "t": 5,
+   "e": 3,
+   "out": "T5_METALBAR_LEVEL3@3",
+   "amount": 1,
+   "raw": "T5_ORE_LEVEL3@3",
+   "rawN": 3,
+   "low": "T4_METALBAR_LEVEL3@3",
+   "lowN": 1,
+   "focus": 503,
+   "value": 256
+  },
+  {
+   "res": "ore",
+   "t": 5,
+   "e": 4,
+   "out": "T5_METALBAR_LEVEL4@4",
+   "amount": 1,
+   "raw": "T5_ORE_LEVEL4@4",
+   "rawN": 3,
+   "low": "T4_METALBAR_LEVEL4@4",
+   "lowN": 1,
+   "focus": 880,
+   "value": 512
+  },
+  {
+   "res": "ore",
+   "t": 6,
+   "e": 0,
+   "out": "T6_METALBAR",
+   "amount": 1,
+   "raw": "T6_ORE",
+   "rawN": 4,
+   "low": "T5_METALBAR",
+   "lowN": 1,
+   "focus": 164,
+   "value": 64
+  },
+  {
+   "res": "ore",
+   "t": 6,
+   "e": 1,
+   "out": "T6_METALBAR_LEVEL1@1",
+   "amount": 1,
+   "raw": "T6_ORE_LEVEL1@1",
+   "rawN": 4,
+   "low": "T5_METALBAR_LEVEL1@1",
+   "lowN": 1,
+   "focus": 287,
+   "value": 128
+  },
+  {
+   "res": "ore",
+   "t": 6,
+   "e": 2,
+   "out": "T6_METALBAR_LEVEL2@2",
+   "amount": 1,
+   "raw": "T6_ORE_LEVEL2@2",
+   "rawN": 4,
+   "low": "T5_METALBAR_LEVEL2@2",
+   "lowN": 1,
+   "focus": 503,
+   "value": 256
+  },
+  {
+   "res": "ore",
+   "t": 6,
+   "e": 3,
+   "out": "T6_METALBAR_LEVEL3@3",
+   "amount": 1,
+   "raw": "T6_ORE_LEVEL3@3",
+   "rawN": 4,
+   "low": "T5_METALBAR_LEVEL3@3",
+   "lowN": 1,
+   "focus": 880,
+   "value": 512
+  },
+  {
+   "res": "ore",
+   "t": 6,
+   "e": 4,
+   "out": "T6_METALBAR_LEVEL4@4",
+   "amount": 1,
+   "raw": "T6_ORE_LEVEL4@4",
+   "rawN": 4,
+   "low": "T5_METALBAR_LEVEL4@4",
+   "lowN": 1,
+   "focus": 1539,
+   "value": 1024
+  },
+  {
+   "res": "ore",
+   "t": 7,
+   "e": 0,
+   "out": "T7_METALBAR",
+   "amount": 1,
+   "raw": "T7_ORE",
+   "rawN": 5,
+   "low": "T6_METALBAR",
+   "lowN": 1,
+   "focus": 287,
+   "value": 128
+  },
+  {
+   "res": "ore",
+   "t": 7,
+   "e": 1,
+   "out": "T7_METALBAR_LEVEL1@1",
+   "amount": 1,
+   "raw": "T7_ORE_LEVEL1@1",
+   "rawN": 5,
+   "low": "T6_METALBAR_LEVEL1@1",
+   "lowN": 1,
+   "focus": 503,
+   "value": 256
+  },
+  {
+   "res": "ore",
+   "t": 7,
+   "e": 2,
+   "out": "T7_METALBAR_LEVEL2@2",
+   "amount": 1,
+   "raw": "T7_ORE_LEVEL2@2",
+   "rawN": 5,
+   "low": "T6_METALBAR_LEVEL2@2",
+   "lowN": 1,
+   "focus": 880,
+   "value": 512
+  },
+  {
+   "res": "ore",
+   "t": 7,
+   "e": 3,
+   "out": "T7_METALBAR_LEVEL3@3",
+   "amount": 1,
+   "raw": "T7_ORE_LEVEL3@3",
+   "rawN": 5,
+   "low": "T6_METALBAR_LEVEL3@3",
+   "lowN": 1,
+   "focus": 1539,
+   "value": 1024
+  },
+  {
+   "res": "ore",
+   "t": 7,
+   "e": 4,
+   "out": "T7_METALBAR_LEVEL4@4",
+   "amount": 1,
+   "raw": "T7_ORE_LEVEL4@4",
+   "rawN": 5,
+   "low": "T6_METALBAR_LEVEL4@4",
+   "lowN": 1,
+   "focus": 2694,
+   "value": 2048
+  },
+  {
+   "res": "ore",
+   "t": 8,
+   "e": 0,
+   "out": "T8_METALBAR",
+   "amount": 1,
+   "raw": "T8_ORE",
+   "rawN": 5,
+   "low": "T7_METALBAR",
+   "lowN": 1,
+   "focus": 503,
+   "value": 256
+  },
+  {
+   "res": "ore",
+   "t": 8,
+   "e": 1,
+   "out": "T8_METALBAR_LEVEL1@1",
+   "amount": 1,
+   "raw": "T8_ORE_LEVEL1@1",
+   "rawN": 5,
+   "low": "T7_METALBAR_LEVEL1@1",
+   "lowN": 1,
+   "focus": 880,
+   "value": 512
+  },
+  {
+   "res": "ore",
+   "t": 8,
+   "e": 2,
+   "out": "T8_METALBAR_LEVEL2@2",
+   "amount": 1,
+   "raw": "T8_ORE_LEVEL2@2",
+   "rawN": 5,
+   "low": "T7_METALBAR_LEVEL2@2",
+   "lowN": 1,
+   "focus": 1539,
+   "value": 1024
+  },
+  {
+   "res": "ore",
+   "t": 8,
+   "e": 3,
+   "out": "T8_METALBAR_LEVEL3@3",
+   "amount": 1,
+   "raw": "T8_ORE_LEVEL3@3",
+   "rawN": 5,
+   "low": "T7_METALBAR_LEVEL3@3",
+   "lowN": 1,
+   "focus": 2694,
+   "value": 2048
+  },
+  {
+   "res": "ore",
+   "t": 8,
+   "e": 4,
+   "out": "T8_METALBAR_LEVEL4@4",
+   "amount": 1,
+   "raw": "T8_ORE_LEVEL4@4",
+   "rawN": 5,
+   "low": "T7_METALBAR_LEVEL4@4",
+   "lowN": 1,
+   "focus": 4714,
+   "value": 4096
+  },
+  {
+   "res": "rock",
+   "t": 2,
+   "e": 0,
+   "out": "T2_STONEBLOCK",
+   "amount": 1,
+   "raw": "T2_ROCK",
+   "rawN": 1,
+   "low": null,
+   "lowN": 0,
+   "focus": 18,
+   "value": 4
+  },
+  {
+   "res": "rock",
+   "t": 3,
+   "e": 0,
+   "out": "T3_STONEBLOCK",
+   "amount": 1,
+   "raw": "T3_ROCK",
+   "rawN": 2,
+   "low": "T2_STONEBLOCK",
+   "lowN": 1,
+   "focus": 31,
+   "value": 8
+  },
+  {
+   "res": "rock",
+   "t": 4,
+   "e": 0,
+   "out": "T4_STONEBLOCK",
+   "amount": 1,
+   "raw": "T4_ROCK",
+   "rawN": 2,
+   "low": "T3_STONEBLOCK",
+   "lowN": 1,
+   "focus": 54,
+   "value": 16
+  },
+  {
+   "res": "rock",
+   "t": 4,
+   "e": 1,
+   "out": "T4_STONEBLOCK",
+   "amount": 2,
+   "raw": "T4_ROCK_LEVEL1@1",
+   "rawN": 2,
+   "low": "T3_STONEBLOCK",
+   "lowN": 2,
+   "focus": 54,
+   "value": 16
+  },
+  {
+   "res": "rock",
+   "t": 4,
+   "e": 2,
+   "out": "T4_STONEBLOCK",
+   "amount": 4,
+   "raw": "T4_ROCK_LEVEL2@2",
+   "rawN": 2,
+   "low": "T3_STONEBLOCK",
+   "lowN": 4,
+   "focus": 54,
+   "value": 16
+  },
+  {
+   "res": "rock",
+   "t": 4,
+   "e": 3,
+   "out": "T4_STONEBLOCK",
+   "amount": 8,
+   "raw": "T4_ROCK_LEVEL3@3",
+   "rawN": 2,
+   "low": "T3_STONEBLOCK",
+   "lowN": 8,
+   "focus": 54,
+   "value": 16
+  },
+  {
+   "res": "rock",
+   "t": 5,
+   "e": 0,
+   "out": "T5_STONEBLOCK",
+   "amount": 1,
+   "raw": "T5_ROCK",
+   "rawN": 3,
+   "low": "T4_STONEBLOCK",
+   "lowN": 1,
+   "focus": 94,
+   "value": 32
+  },
+  {
+   "res": "rock",
+   "t": 5,
+   "e": 1,
+   "out": "T5_STONEBLOCK",
+   "amount": 2,
+   "raw": "T5_ROCK_LEVEL1@1",
+   "rawN": 3,
+   "low": "T4_STONEBLOCK",
+   "lowN": 2,
+   "focus": 94,
+   "value": 32
+  },
+  {
+   "res": "rock",
+   "t": 5,
+   "e": 2,
+   "out": "T5_STONEBLOCK",
+   "amount": 4,
+   "raw": "T5_ROCK_LEVEL2@2",
+   "rawN": 3,
+   "low": "T4_STONEBLOCK",
+   "lowN": 4,
+   "focus": 94,
+   "value": 32
+  },
+  {
+   "res": "rock",
+   "t": 5,
+   "e": 3,
+   "out": "T5_STONEBLOCK",
+   "amount": 8,
+   "raw": "T5_ROCK_LEVEL3@3",
+   "rawN": 3,
+   "low": "T4_STONEBLOCK",
+   "lowN": 8,
+   "focus": 94,
+   "value": 32
+  },
+  {
+   "res": "rock",
+   "t": 6,
+   "e": 0,
+   "out": "T6_STONEBLOCK",
+   "amount": 1,
+   "raw": "T6_ROCK",
+   "rawN": 4,
+   "low": "T5_STONEBLOCK",
+   "lowN": 1,
+   "focus": 164,
+   "value": 64
+  },
+  {
+   "res": "rock",
+   "t": 6,
+   "e": 1,
+   "out": "T6_STONEBLOCK",
+   "amount": 2,
+   "raw": "T6_ROCK_LEVEL1@1",
+   "rawN": 4,
+   "low": "T5_STONEBLOCK",
+   "lowN": 2,
+   "focus": 164,
+   "value": 64
+  },
+  {
+   "res": "rock",
+   "t": 6,
+   "e": 2,
+   "out": "T6_STONEBLOCK",
+   "amount": 4,
+   "raw": "T6_ROCK_LEVEL2@2",
+   "rawN": 4,
+   "low": "T5_STONEBLOCK",
+   "lowN": 4,
+   "focus": 164,
+   "value": 64
+  },
+  {
+   "res": "rock",
+   "t": 6,
+   "e": 3,
+   "out": "T6_STONEBLOCK",
+   "amount": 8,
+   "raw": "T6_ROCK_LEVEL3@3",
+   "rawN": 4,
+   "low": "T5_STONEBLOCK",
+   "lowN": 8,
+   "focus": 164,
+   "value": 64
+  },
+  {
+   "res": "rock",
+   "t": 7,
+   "e": 0,
+   "out": "T7_STONEBLOCK",
+   "amount": 1,
+   "raw": "T7_ROCK",
+   "rawN": 5,
+   "low": "T6_STONEBLOCK",
+   "lowN": 1,
+   "focus": 287,
+   "value": 128
+  },
+  {
+   "res": "rock",
+   "t": 7,
+   "e": 1,
+   "out": "T7_STONEBLOCK",
+   "amount": 2,
+   "raw": "T7_ROCK_LEVEL1@1",
+   "rawN": 5,
+   "low": "T6_STONEBLOCK",
+   "lowN": 2,
+   "focus": 287,
+   "value": 128
+  },
+  {
+   "res": "rock",
+   "t": 7,
+   "e": 2,
+   "out": "T7_STONEBLOCK",
+   "amount": 4,
+   "raw": "T7_ROCK_LEVEL2@2",
+   "rawN": 5,
+   "low": "T6_STONEBLOCK",
+   "lowN": 4,
+   "focus": 287,
+   "value": 128
+  },
+  {
+   "res": "rock",
+   "t": 7,
+   "e": 3,
+   "out": "T7_STONEBLOCK",
+   "amount": 8,
+   "raw": "T7_ROCK_LEVEL3@3",
+   "rawN": 5,
+   "low": "T6_STONEBLOCK",
+   "lowN": 8,
+   "focus": 287,
+   "value": 128
+  },
+  {
+   "res": "rock",
+   "t": 8,
+   "e": 0,
+   "out": "T8_STONEBLOCK",
+   "amount": 1,
+   "raw": "T8_ROCK",
+   "rawN": 5,
+   "low": "T7_STONEBLOCK",
+   "lowN": 1,
+   "focus": 503,
+   "value": 256
+  },
+  {
+   "res": "rock",
+   "t": 8,
+   "e": 1,
+   "out": "T8_STONEBLOCK",
+   "amount": 2,
+   "raw": "T8_ROCK_LEVEL1@1",
+   "rawN": 5,
+   "low": "T7_STONEBLOCK",
+   "lowN": 2,
+   "focus": 503,
+   "value": 256
+  },
+  {
+   "res": "rock",
+   "t": 8,
+   "e": 2,
+   "out": "T8_STONEBLOCK",
+   "amount": 4,
+   "raw": "T8_ROCK_LEVEL2@2",
+   "rawN": 5,
+   "low": "T7_STONEBLOCK",
+   "lowN": 4,
+   "focus": 503,
+   "value": 256
+  },
+  {
+   "res": "rock",
+   "t": 8,
+   "e": 3,
+   "out": "T8_STONEBLOCK",
+   "amount": 8,
+   "raw": "T8_ROCK_LEVEL3@3",
+   "rawN": 5,
+   "low": "T7_STONEBLOCK",
+   "lowN": 8,
+   "focus": 503,
+   "value": 256
+  },
+  {
+   "res": "wood",
+   "t": 2,
+   "e": 0,
+   "out": "T2_PLANKS",
+   "amount": 1,
+   "raw": "T2_WOOD",
+   "rawN": 1,
+   "low": null,
+   "lowN": 0,
+   "focus": 18,
+   "value": 4
+  },
+  {
+   "res": "wood",
+   "t": 3,
+   "e": 0,
+   "out": "T3_PLANKS",
+   "amount": 1,
+   "raw": "T3_WOOD",
+   "rawN": 2,
+   "low": "T2_PLANKS",
+   "lowN": 1,
+   "focus": 31,
+   "value": 8
+  },
+  {
+   "res": "wood",
+   "t": 4,
+   "e": 0,
+   "out": "T4_PLANKS",
+   "amount": 1,
+   "raw": "T4_WOOD",
+   "rawN": 2,
+   "low": "T3_PLANKS",
+   "lowN": 1,
+   "focus": 54,
+   "value": 16
+  },
+  {
+   "res": "wood",
+   "t": 4,
+   "e": 1,
+   "out": "T4_PLANKS_LEVEL1@1",
+   "amount": 1,
+   "raw": "T4_WOOD_LEVEL1@1",
+   "rawN": 2,
+   "low": "T3_PLANKS",
+   "lowN": 1,
+   "focus": 94,
+   "value": 32
+  },
+  {
+   "res": "wood",
+   "t": 4,
+   "e": 2,
+   "out": "T4_PLANKS_LEVEL2@2",
+   "amount": 1,
+   "raw": "T4_WOOD_LEVEL2@2",
+   "rawN": 2,
+   "low": "T3_PLANKS",
+   "lowN": 1,
+   "focus": 164,
+   "value": 64
+  },
+  {
+   "res": "wood",
+   "t": 4,
+   "e": 3,
+   "out": "T4_PLANKS_LEVEL3@3",
+   "amount": 1,
+   "raw": "T4_WOOD_LEVEL3@3",
+   "rawN": 2,
+   "low": "T3_PLANKS",
+   "lowN": 1,
+   "focus": 287,
+   "value": 128
+  },
+  {
+   "res": "wood",
+   "t": 4,
+   "e": 4,
+   "out": "T4_PLANKS_LEVEL4@4",
+   "amount": 1,
+   "raw": "T4_WOOD_LEVEL4@4",
+   "rawN": 2,
+   "low": "T3_PLANKS",
+   "lowN": 1,
+   "focus": 503,
+   "value": 256
+  },
+  {
+   "res": "wood",
+   "t": 5,
+   "e": 0,
+   "out": "T5_PLANKS",
+   "amount": 1,
+   "raw": "T5_WOOD",
+   "rawN": 3,
+   "low": "T4_PLANKS",
+   "lowN": 1,
+   "focus": 94,
+   "value": 32
+  },
+  {
+   "res": "wood",
+   "t": 5,
+   "e": 1,
+   "out": "T5_PLANKS_LEVEL1@1",
+   "amount": 1,
+   "raw": "T5_WOOD_LEVEL1@1",
+   "rawN": 3,
+   "low": "T4_PLANKS_LEVEL1@1",
+   "lowN": 1,
+   "focus": 164,
+   "value": 64
+  },
+  {
+   "res": "wood",
+   "t": 5,
+   "e": 2,
+   "out": "T5_PLANKS_LEVEL2@2",
+   "amount": 1,
+   "raw": "T5_WOOD_LEVEL2@2",
+   "rawN": 3,
+   "low": "T4_PLANKS_LEVEL2@2",
+   "lowN": 1,
+   "focus": 287,
+   "value": 128
+  },
+  {
+   "res": "wood",
+   "t": 5,
+   "e": 3,
+   "out": "T5_PLANKS_LEVEL3@3",
+   "amount": 1,
+   "raw": "T5_WOOD_LEVEL3@3",
+   "rawN": 3,
+   "low": "T4_PLANKS_LEVEL3@3",
+   "lowN": 1,
+   "focus": 503,
+   "value": 256
+  },
+  {
+   "res": "wood",
+   "t": 5,
+   "e": 4,
+   "out": "T5_PLANKS_LEVEL4@4",
+   "amount": 1,
+   "raw": "T5_WOOD_LEVEL4@4",
+   "rawN": 3,
+   "low": "T4_PLANKS_LEVEL4@4",
+   "lowN": 1,
+   "focus": 880,
+   "value": 512
+  },
+  {
+   "res": "wood",
+   "t": 6,
+   "e": 0,
+   "out": "T6_PLANKS",
+   "amount": 1,
+   "raw": "T6_WOOD",
+   "rawN": 4,
+   "low": "T5_PLANKS",
+   "lowN": 1,
+   "focus": 164,
+   "value": 64
+  },
+  {
+   "res": "wood",
+   "t": 6,
+   "e": 1,
+   "out": "T6_PLANKS_LEVEL1@1",
+   "amount": 1,
+   "raw": "T6_WOOD_LEVEL1@1",
+   "rawN": 4,
+   "low": "T5_PLANKS_LEVEL1@1",
+   "lowN": 1,
+   "focus": 287,
+   "value": 128
+  },
+  {
+   "res": "wood",
+   "t": 6,
+   "e": 2,
+   "out": "T6_PLANKS_LEVEL2@2",
+   "amount": 1,
+   "raw": "T6_WOOD_LEVEL2@2",
+   "rawN": 4,
+   "low": "T5_PLANKS_LEVEL2@2",
+   "lowN": 1,
+   "focus": 503,
+   "value": 256
+  },
+  {
+   "res": "wood",
+   "t": 6,
+   "e": 3,
+   "out": "T6_PLANKS_LEVEL3@3",
+   "amount": 1,
+   "raw": "T6_WOOD_LEVEL3@3",
+   "rawN": 4,
+   "low": "T5_PLANKS_LEVEL3@3",
+   "lowN": 1,
+   "focus": 880,
+   "value": 512
+  },
+  {
+   "res": "wood",
+   "t": 6,
+   "e": 4,
+   "out": "T6_PLANKS_LEVEL4@4",
+   "amount": 1,
+   "raw": "T6_WOOD_LEVEL4@4",
+   "rawN": 4,
+   "low": "T5_PLANKS_LEVEL4@4",
+   "lowN": 1,
+   "focus": 1539,
+   "value": 1024
+  },
+  {
+   "res": "wood",
+   "t": 7,
+   "e": 0,
+   "out": "T7_PLANKS",
+   "amount": 1,
+   "raw": "T7_WOOD",
+   "rawN": 5,
+   "low": "T6_PLANKS",
+   "lowN": 1,
+   "focus": 287,
+   "value": 128
+  },
+  {
+   "res": "wood",
+   "t": 7,
+   "e": 1,
+   "out": "T7_PLANKS_LEVEL1@1",
+   "amount": 1,
+   "raw": "T7_WOOD_LEVEL1@1",
+   "rawN": 5,
+   "low": "T6_PLANKS_LEVEL1@1",
+   "lowN": 1,
+   "focus": 503,
+   "value": 256
+  },
+  {
+   "res": "wood",
+   "t": 7,
+   "e": 2,
+   "out": "T7_PLANKS_LEVEL2@2",
+   "amount": 1,
+   "raw": "T7_WOOD_LEVEL2@2",
+   "rawN": 5,
+   "low": "T6_PLANKS_LEVEL2@2",
+   "lowN": 1,
+   "focus": 880,
+   "value": 512
+  },
+  {
+   "res": "wood",
+   "t": 7,
+   "e": 3,
+   "out": "T7_PLANKS_LEVEL3@3",
+   "amount": 1,
+   "raw": "T7_WOOD_LEVEL3@3",
+   "rawN": 5,
+   "low": "T6_PLANKS_LEVEL3@3",
+   "lowN": 1,
+   "focus": 1539,
+   "value": 1024
+  },
+  {
+   "res": "wood",
+   "t": 7,
+   "e": 4,
+   "out": "T7_PLANKS_LEVEL4@4",
+   "amount": 1,
+   "raw": "T7_WOOD_LEVEL4@4",
+   "rawN": 5,
+   "low": "T6_PLANKS_LEVEL4@4",
+   "lowN": 1,
+   "focus": 2694,
+   "value": 2048
+  },
+  {
+   "res": "wood",
+   "t": 8,
+   "e": 0,
+   "out": "T8_PLANKS",
+   "amount": 1,
+   "raw": "T8_WOOD",
+   "rawN": 5,
+   "low": "T7_PLANKS",
+   "lowN": 1,
+   "focus": 503,
+   "value": 256
+  },
+  {
+   "res": "wood",
+   "t": 8,
+   "e": 1,
+   "out": "T8_PLANKS_LEVEL1@1",
+   "amount": 1,
+   "raw": "T8_WOOD_LEVEL1@1",
+   "rawN": 5,
+   "low": "T7_PLANKS_LEVEL1@1",
+   "lowN": 1,
+   "focus": 880,
+   "value": 512
+  },
+  {
+   "res": "wood",
+   "t": 8,
+   "e": 2,
+   "out": "T8_PLANKS_LEVEL2@2",
+   "amount": 1,
+   "raw": "T8_WOOD_LEVEL2@2",
+   "rawN": 5,
+   "low": "T7_PLANKS_LEVEL2@2",
+   "lowN": 1,
+   "focus": 1539,
+   "value": 1024
+  },
+  {
+   "res": "wood",
+   "t": 8,
+   "e": 3,
+   "out": "T8_PLANKS_LEVEL3@3",
+   "amount": 1,
+   "raw": "T8_WOOD_LEVEL3@3",
+   "rawN": 5,
+   "low": "T7_PLANKS_LEVEL3@3",
+   "lowN": 1,
+   "focus": 2694,
+   "value": 2048
+  },
+  {
+   "res": "wood",
+   "t": 8,
+   "e": 4,
+   "out": "T8_PLANKS_LEVEL4@4",
+   "amount": 1,
+   "raw": "T8_WOOD_LEVEL4@4",
+   "rawN": 5,
+   "low": "T7_PLANKS_LEVEL4@4",
+   "lowN": 1,
+   "focus": 4714,
+   "value": 4096
+  }
+ ],
+ "weights": {
+  "T2_FIBER": 0.23,
+  "T2_CLOTH": 0.23,
+  "T3_FIBER": 0.34,
+  "T3_CLOTH": 0.34,
+  "T4_FIBER": 0.51,
+  "T4_CLOTH": 0.51,
+  "T4_FIBER_LEVEL1@1": 0.51,
+  "T4_CLOTH_LEVEL1@1": 0.51,
+  "T4_FIBER_LEVEL2@2": 0.51,
+  "T4_CLOTH_LEVEL2@2": 0.51,
+  "T4_FIBER_LEVEL3@3": 0.51,
+  "T4_CLOTH_LEVEL3@3": 0.51,
+  "T4_FIBER_LEVEL4@4": 0.51,
+  "T4_CLOTH_LEVEL4@4": 0.51,
+  "T5_FIBER": 0.76,
+  "T5_CLOTH": 0.76,
+  "T5_FIBER_LEVEL1@1": 0.76,
+  "T5_CLOTH_LEVEL1@1": 0.76,
+  "T5_FIBER_LEVEL2@2": 0.76,
+  "T5_CLOTH_LEVEL2@2": 0.76,
+  "T5_FIBER_LEVEL3@3": 0.76,
+  "T5_CLOTH_LEVEL3@3": 0.76,
+  "T5_FIBER_LEVEL4@4": 0.76,
+  "T5_CLOTH_LEVEL4@4": 0.76,
+  "T6_FIBER": 1.14,
+  "T6_CLOTH": 1.14,
+  "T6_FIBER_LEVEL1@1": 1.14,
+  "T6_CLOTH_LEVEL1@1": 1.14,
+  "T6_FIBER_LEVEL2@2": 1.14,
+  "T6_CLOTH_LEVEL2@2": 1.14,
+  "T6_FIBER_LEVEL3@3": 1.14,
+  "T6_CLOTH_LEVEL3@3": 1.14,
+  "T6_FIBER_LEVEL4@4": 1.14,
+  "T6_CLOTH_LEVEL4@4": 1.14,
+  "T7_FIBER": 1.71,
+  "T7_CLOTH": 1.71,
+  "T7_FIBER_LEVEL1@1": 1.71,
+  "T7_CLOTH_LEVEL1@1": 1.71,
+  "T7_FIBER_LEVEL2@2": 1.71,
+  "T7_CLOTH_LEVEL2@2": 1.71,
+  "T7_FIBER_LEVEL3@3": 1.71,
+  "T7_CLOTH_LEVEL3@3": 1.71,
+  "T7_FIBER_LEVEL4@4": 1.71,
+  "T7_CLOTH_LEVEL4@4": 1.71,
+  "T8_FIBER": 2.56,
+  "T8_CLOTH": 2.56,
+  "T8_FIBER_LEVEL1@1": 2.56,
+  "T8_CLOTH_LEVEL1@1": 2.56,
+  "T8_FIBER_LEVEL2@2": 2.56,
+  "T8_CLOTH_LEVEL2@2": 2.56,
+  "T8_FIBER_LEVEL3@3": 2.56,
+  "T8_CLOTH_LEVEL3@3": 2.56,
+  "T8_FIBER_LEVEL4@4": 2.56,
+  "T8_CLOTH_LEVEL4@4": 2.56,
+  "T2_HIDE": 0.23,
+  "T2_LEATHER": 0.23,
+  "T3_HIDE": 0.34,
+  "T3_LEATHER": 0.34,
+  "T4_HIDE": 0.51,
+  "T4_LEATHER": 0.51,
+  "T4_HIDE_LEVEL1@1": 0.51,
+  "T4_LEATHER_LEVEL1@1": 0.51,
+  "T4_HIDE_LEVEL2@2": 0.51,
+  "T4_LEATHER_LEVEL2@2": 0.51,
+  "T4_HIDE_LEVEL3@3": 0.51,
+  "T4_LEATHER_LEVEL3@3": 0.51,
+  "T4_HIDE_LEVEL4@4": 0.51,
+  "T4_LEATHER_LEVEL4@4": 0.51,
+  "T5_HIDE": 0.76,
+  "T5_LEATHER": 0.76,
+  "T5_HIDE_LEVEL1@1": 0.76,
+  "T5_LEATHER_LEVEL1@1": 0.76,
+  "T5_HIDE_LEVEL2@2": 0.76,
+  "T5_LEATHER_LEVEL2@2": 0.76,
+  "T5_HIDE_LEVEL3@3": 0.76,
+  "T5_LEATHER_LEVEL3@3": 0.76,
+  "T5_HIDE_LEVEL4@4": 0.76,
+  "T5_LEATHER_LEVEL4@4": 0.76,
+  "T6_HIDE": 1.14,
+  "T6_LEATHER": 1.14,
+  "T6_HIDE_LEVEL1@1": 1.14,
+  "T6_LEATHER_LEVEL1@1": 1.14,
+  "T6_HIDE_LEVEL2@2": 1.14,
+  "T6_LEATHER_LEVEL2@2": 1.14,
+  "T6_HIDE_LEVEL3@3": 1.14,
+  "T6_LEATHER_LEVEL3@3": 1.14,
+  "T6_HIDE_LEVEL4@4": 1.14,
+  "T6_LEATHER_LEVEL4@4": 1.14,
+  "T7_HIDE": 1.71,
+  "T7_LEATHER": 1.71,
+  "T7_HIDE_LEVEL1@1": 1.71,
+  "T7_LEATHER_LEVEL1@1": 1.71,
+  "T7_HIDE_LEVEL2@2": 1.71,
+  "T7_LEATHER_LEVEL2@2": 1.71,
+  "T7_HIDE_LEVEL3@3": 1.71,
+  "T7_LEATHER_LEVEL3@3": 1.71,
+  "T7_HIDE_LEVEL4@4": 1.71,
+  "T7_LEATHER_LEVEL4@4": 1.71,
+  "T8_HIDE": 2.56,
+  "T8_LEATHER": 2.56,
+  "T8_HIDE_LEVEL1@1": 2.56,
+  "T8_LEATHER_LEVEL1@1": 2.56,
+  "T8_HIDE_LEVEL2@2": 2.56,
+  "T8_LEATHER_LEVEL2@2": 2.56,
+  "T8_HIDE_LEVEL3@3": 2.56,
+  "T8_LEATHER_LEVEL3@3": 2.56,
+  "T8_HIDE_LEVEL4@4": 2.56,
+  "T8_LEATHER_LEVEL4@4": 2.56,
+  "T2_ORE": 0.23,
+  "T2_METALBAR": 0.23,
+  "T3_ORE": 0.34,
+  "T3_METALBAR": 0.34,
+  "T4_ORE": 0.51,
+  "T4_METALBAR": 0.51,
+  "T4_ORE_LEVEL1@1": 0.51,
+  "T4_METALBAR_LEVEL1@1": 0.51,
+  "T4_ORE_LEVEL2@2": 0.51,
+  "T4_METALBAR_LEVEL2@2": 0.51,
+  "T4_ORE_LEVEL3@3": 0.51,
+  "T4_METALBAR_LEVEL3@3": 0.51,
+  "T4_ORE_LEVEL4@4": 0.51,
+  "T4_METALBAR_LEVEL4@4": 0.51,
+  "T5_ORE": 0.76,
+  "T5_METALBAR": 0.76,
+  "T5_ORE_LEVEL1@1": 0.76,
+  "T5_METALBAR_LEVEL1@1": 0.76,
+  "T5_ORE_LEVEL2@2": 0.76,
+  "T5_METALBAR_LEVEL2@2": 0.76,
+  "T5_ORE_LEVEL3@3": 0.76,
+  "T5_METALBAR_LEVEL3@3": 0.76,
+  "T5_ORE_LEVEL4@4": 0.76,
+  "T5_METALBAR_LEVEL4@4": 0.76,
+  "T6_ORE": 1.14,
+  "T6_METALBAR": 1.14,
+  "T6_ORE_LEVEL1@1": 1.14,
+  "T6_METALBAR_LEVEL1@1": 1.14,
+  "T6_ORE_LEVEL2@2": 1.14,
+  "T6_METALBAR_LEVEL2@2": 1.14,
+  "T6_ORE_LEVEL3@3": 1.14,
+  "T6_METALBAR_LEVEL3@3": 1.14,
+  "T6_ORE_LEVEL4@4": 1.14,
+  "T6_METALBAR_LEVEL4@4": 1.14,
+  "T7_ORE": 1.71,
+  "T7_METALBAR": 1.71,
+  "T7_ORE_LEVEL1@1": 1.71,
+  "T7_METALBAR_LEVEL1@1": 1.71,
+  "T7_ORE_LEVEL2@2": 1.71,
+  "T7_METALBAR_LEVEL2@2": 1.71,
+  "T7_ORE_LEVEL3@3": 1.71,
+  "T7_METALBAR_LEVEL3@3": 1.71,
+  "T7_ORE_LEVEL4@4": 1.71,
+  "T7_METALBAR_LEVEL4@4": 1.71,
+  "T8_ORE": 2.56,
+  "T8_METALBAR": 2.56,
+  "T8_ORE_LEVEL1@1": 2.56,
+  "T8_METALBAR_LEVEL1@1": 2.56,
+  "T8_ORE_LEVEL2@2": 2.56,
+  "T8_METALBAR_LEVEL2@2": 2.56,
+  "T8_ORE_LEVEL3@3": 2.56,
+  "T8_METALBAR_LEVEL3@3": 2.56,
+  "T8_ORE_LEVEL4@4": 2.56,
+  "T8_METALBAR_LEVEL4@4": 2.56,
+  "T2_ROCK": 0.23,
+  "T2_STONEBLOCK": 0.23,
+  "T3_ROCK": 0.34,
+  "T3_STONEBLOCK": 0.34,
+  "T4_ROCK": 0.51,
+  "T4_STONEBLOCK": 0.51,
+  "T4_ROCK_LEVEL1@1": 0.51,
+  "T4_ROCK_LEVEL2@2": 0.51,
+  "T4_ROCK_LEVEL3@3": 0.51,
+  "T5_ROCK": 0.76,
+  "T5_STONEBLOCK": 0.76,
+  "T5_ROCK_LEVEL1@1": 0.76,
+  "T5_ROCK_LEVEL2@2": 0.76,
+  "T5_ROCK_LEVEL3@3": 0.76,
+  "T6_ROCK": 1.14,
+  "T6_STONEBLOCK": 1.14,
+  "T6_ROCK_LEVEL1@1": 1.14,
+  "T6_ROCK_LEVEL2@2": 1.14,
+  "T6_ROCK_LEVEL3@3": 1.14,
+  "T7_ROCK": 1.71,
+  "T7_STONEBLOCK": 1.71,
+  "T7_ROCK_LEVEL1@1": 1.71,
+  "T7_ROCK_LEVEL2@2": 1.71,
+  "T7_ROCK_LEVEL3@3": 1.71,
+  "T8_ROCK": 2.56,
+  "T8_STONEBLOCK": 2.56,
+  "T8_ROCK_LEVEL1@1": 2.56,
+  "T8_ROCK_LEVEL2@2": 2.56,
+  "T8_ROCK_LEVEL3@3": 2.56,
+  "T2_WOOD": 0.23,
+  "T2_PLANKS": 0.23,
+  "T3_WOOD": 0.34,
+  "T3_PLANKS": 0.34,
+  "T4_WOOD": 0.51,
+  "T4_PLANKS": 0.51,
+  "T4_WOOD_LEVEL1@1": 0.51,
+  "T4_PLANKS_LEVEL1@1": 0.51,
+  "T4_WOOD_LEVEL2@2": 0.51,
+  "T4_PLANKS_LEVEL2@2": 0.51,
+  "T4_WOOD_LEVEL3@3": 0.51,
+  "T4_PLANKS_LEVEL3@3": 0.51,
+  "T4_WOOD_LEVEL4@4": 0.51,
+  "T4_PLANKS_LEVEL4@4": 0.51,
+  "T5_WOOD": 0.76,
+  "T5_PLANKS": 0.76,
+  "T5_WOOD_LEVEL1@1": 0.76,
+  "T5_PLANKS_LEVEL1@1": 0.76,
+  "T5_WOOD_LEVEL2@2": 0.76,
+  "T5_PLANKS_LEVEL2@2": 0.76,
+  "T5_WOOD_LEVEL3@3": 0.76,
+  "T5_PLANKS_LEVEL3@3": 0.76,
+  "T5_WOOD_LEVEL4@4": 0.76,
+  "T5_PLANKS_LEVEL4@4": 0.76,
+  "T6_WOOD": 1.14,
+  "T6_PLANKS": 1.14,
+  "T6_WOOD_LEVEL1@1": 1.14,
+  "T6_PLANKS_LEVEL1@1": 1.14,
+  "T6_WOOD_LEVEL2@2": 1.14,
+  "T6_PLANKS_LEVEL2@2": 1.14,
+  "T6_WOOD_LEVEL3@3": 1.14,
+  "T6_PLANKS_LEVEL3@3": 1.14,
+  "T6_WOOD_LEVEL4@4": 1.14,
+  "T6_PLANKS_LEVEL4@4": 1.14,
+  "T7_WOOD": 1.71,
+  "T7_PLANKS": 1.71,
+  "T7_WOOD_LEVEL1@1": 1.71,
+  "T7_PLANKS_LEVEL1@1": 1.71,
+  "T7_WOOD_LEVEL2@2": 1.71,
+  "T7_PLANKS_LEVEL2@2": 1.71,
+  "T7_WOOD_LEVEL3@3": 1.71,
+  "T7_PLANKS_LEVEL3@3": 1.71,
+  "T7_WOOD_LEVEL4@4": 1.71,
+  "T7_PLANKS_LEVEL4@4": 1.71,
+  "T8_WOOD": 2.56,
+  "T8_PLANKS": 2.56,
+  "T8_WOOD_LEVEL1@1": 2.56,
+  "T8_PLANKS_LEVEL1@1": 2.56,
+  "T8_WOOD_LEVEL2@2": 2.56,
+  "T8_PLANKS_LEVEL2@2": 2.56,
+  "T8_WOOD_LEVEL3@3": 2.56,
+  "T8_PLANKS_LEVEL3@3": 2.56,
+  "T8_WOOD_LEVEL4@4": 2.56,
+  "T8_PLANKS_LEVEL4@4": 2.56
+ },
+ "names": {
+  "T2_WOOD": [
+   "Birch Logs",
+   "Troncos de Bétula"
+  ],
+  "T3_WOOD": [
+   "Chestnut Logs",
+   "Troncos de Castanheira"
+  ],
+  "T4_WOOD": [
+   "Pine Logs",
+   "Troncos de Pinho"
+  ],
+  "T5_WOOD": [
+   "Cedar Logs",
+   "Troncos de Cedro"
+  ],
+  "T6_WOOD": [
+   "Bloodoak Logs",
+   "Troncos de Carvalho-sangue"
+  ],
+  "T7_WOOD": [
+   "Ashenbark Logs",
+   "Troncos de Freixo"
+  ],
+  "T8_WOOD": [
+   "Whitewood Logs",
+   "Troncos de Pau-branco"
+  ],
+  "T4_WOOD_LEVEL1@1": [
+   "Uncommon Pine Logs",
+   "Troncos de Pinho Incomuns"
+  ],
+  "T5_WOOD_LEVEL1@1": [
+   "Uncommon Cedar Logs",
+   "Troncos de Cedro Incomuns"
+  ],
+  "T6_WOOD_LEVEL1@1": [
+   "Uncommon Bloodoak Logs",
+   "Troncos de Carvalho-sangue Incomuns"
+  ],
+  "T7_WOOD_LEVEL1@1": [
+   "Uncommon Ashenbark Logs",
+   "Troncos de Freixo Incomuns"
+  ],
+  "T8_WOOD_LEVEL1@1": [
+   "Uncommon Whitewood Logs",
+   "Troncos de Pau-branco Incomuns"
+  ],
+  "T4_WOOD_LEVEL2@2": [
+   "Rare Pine Logs",
+   "Troncos de Pinho Raros"
+  ],
+  "T5_WOOD_LEVEL2@2": [
+   "Rare Cedar Logs",
+   "Troncos de Cedro Raros"
+  ],
+  "T6_WOOD_LEVEL2@2": [
+   "Rare Bloodoak Logs",
+   "Troncos de Carvalho-sangue Raros"
+  ],
+  "T7_WOOD_LEVEL2@2": [
+   "Rare Ashenbark Logs",
+   "Troncos de Freixo Raros"
+  ],
+  "T8_WOOD_LEVEL2@2": [
+   "Rare Whitewood Logs",
+   "Troncos de Pau-branco Raros"
+  ],
+  "T4_WOOD_LEVEL3@3": [
+   "Exceptional Pine Logs",
+   "Troncos de Pinho Excepcionais"
+  ],
+  "T5_WOOD_LEVEL3@3": [
+   "Exceptional Cedar Logs",
+   "Troncos de Cedro Excepcionais"
+  ],
+  "T6_WOOD_LEVEL3@3": [
+   "Exceptional Bloodoak Logs",
+   "Troncos de Carvalho-sangue Excepcionais"
+  ],
+  "T7_WOOD_LEVEL3@3": [
+   "Exceptional Ashenbark Logs",
+   "Troncos de Freixo Excepcionais"
+  ],
+  "T8_WOOD_LEVEL3@3": [
+   "Exceptional Whitewood Logs",
+   "Troncos de Pau-branco Excepcionais"
+  ],
+  "T4_WOOD_LEVEL4@4": [
+   "Pristine Pine Logs",
+   "Troncos de Pinho Prístino"
+  ],
+  "T5_WOOD_LEVEL4@4": [
+   "Pristine Cedar Logs",
+   "Troncos de Cedro Prístinos"
+  ],
+  "T6_WOOD_LEVEL4@4": [
+   "Pristine Bloodoak Logs",
+   "Troncos de Carvalho-sangue Prístinos"
+  ],
+  "T7_WOOD_LEVEL4@4": [
+   "Pristine Ashenbark Logs",
+   "Troncos de Freixo Prístinos"
+  ],
+  "T8_WOOD_LEVEL4@4": [
+   "Pristine Whitewood Logs",
+   "Troncos de Pau-branco Prístinos"
+  ],
+  "T2_ROCK": [
+   "Limestone",
+   "Calcário"
+  ],
+  "T3_ROCK": [
+   "Sandstone",
+   "Arenito"
+  ],
+  "T4_ROCK": [
+   "Travertine",
+   "Travertino"
+  ],
+  "T5_ROCK": [
+   "Granite",
+   "Granito"
+  ],
+  "T6_ROCK": [
+   "Slate",
+   "Ardósia"
+  ],
+  "T7_ROCK": [
+   "Basalt",
+   "Basalto"
+  ],
+  "T8_ROCK": [
+   "Marble",
+   "Mármore"
+  ],
+  "T4_ROCK_LEVEL1@1": [
+   "Uncommon Travertine",
+   "Travertino Incomum"
+  ],
+  "T5_ROCK_LEVEL1@1": [
+   "Uncommon Granite",
+   "Granito Incomum"
+  ],
+  "T6_ROCK_LEVEL1@1": [
+   "Uncommon Slate",
+   "Ardósia Incomum"
+  ],
+  "T7_ROCK_LEVEL1@1": [
+   "Uncommon Basalt",
+   "Basalto Incomum"
+  ],
+  "T8_ROCK_LEVEL1@1": [
+   "Uncommon Marble",
+   "Mármore Incomum"
+  ],
+  "T4_ROCK_LEVEL2@2": [
+   "Rare Travertine",
+   "Travertino Raro"
+  ],
+  "T5_ROCK_LEVEL2@2": [
+   "Rare Granite",
+   "Granito Raro"
+  ],
+  "T6_ROCK_LEVEL2@2": [
+   "Rare Slate",
+   "Ardósia Rara"
+  ],
+  "T7_ROCK_LEVEL2@2": [
+   "Rare Basalt",
+   "Basalto Raro"
+  ],
+  "T8_ROCK_LEVEL2@2": [
+   "Rare Marble",
+   "Mármore Raro"
+  ],
+  "T4_ROCK_LEVEL3@3": [
+   "Exceptional Travertine",
+   "Travertino Excepcional"
+  ],
+  "T5_ROCK_LEVEL3@3": [
+   "Exceptional Granite",
+   "Granito Excepcional"
+  ],
+  "T6_ROCK_LEVEL3@3": [
+   "Exceptional Slate",
+   "Ardósia Excepcional"
+  ],
+  "T7_ROCK_LEVEL3@3": [
+   "Exceptional Basalt",
+   "Basalto Excepcional"
+  ],
+  "T8_ROCK_LEVEL3@3": [
+   "Exceptional Marble",
+   "Mármore Excepcional"
+  ],
+  "T2_ORE": [
+   "Copper Ore",
+   "Minério de Cobre"
+  ],
+  "T3_ORE": [
+   "Tin Ore",
+   "Minério de Estanho"
+  ],
+  "T4_ORE": [
+   "Iron Ore",
+   "Minério de Ferro"
+  ],
+  "T5_ORE": [
+   "Titanium Ore",
+   "Minério de Titânio"
+  ],
+  "T6_ORE": [
+   "Runite Ore",
+   "Minério de Runita"
+  ],
+  "T7_ORE": [
+   "Meteorite Ore",
+   "Minério de Meteorito"
+  ],
+  "T8_ORE": [
+   "Adamantium Ore",
+   "Minério de Adamante"
+  ],
+  "T4_ORE_LEVEL1@1": [
+   "Uncommon Iron Ore",
+   "Minério de Ferro Incomum"
+  ],
+  "T5_ORE_LEVEL1@1": [
+   "Uncommon Titanium Ore",
+   "Minério de Titânio Incomum"
+  ],
+  "T6_ORE_LEVEL1@1": [
+   "Uncommon Runite Ore",
+   "Minério de Runita Incomum"
+  ],
+  "T7_ORE_LEVEL1@1": [
+   "Uncommon Meteorite Ore",
+   "Minério de Meteorito Incomum"
+  ],
+  "T8_ORE_LEVEL1@1": [
+   "Uncommon Adamantium Ore",
+   "Minério de Adamante Incomum"
+  ],
+  "T4_ORE_LEVEL2@2": [
+   "Rare Iron Ore",
+   "Minério de Ferro Raro"
+  ],
+  "T5_ORE_LEVEL2@2": [
+   "Rare Titanium Ore",
+   "Minério de Titânio Raro"
+  ],
+  "T6_ORE_LEVEL2@2": [
+   "Rare Runite Ore",
+   "Minério de Runita Raro"
+  ],
+  "T7_ORE_LEVEL2@2": [
+   "Rare Meteorite Ore",
+   "Minério de Meteorito Raro"
+  ],
+  "T8_ORE_LEVEL2@2": [
+   "Rare Adamantium Ore",
+   "Minério de Adamante Raro"
+  ],
+  "T4_ORE_LEVEL3@3": [
+   "Exceptional Iron Ore",
+   "Minério de Ferro Excepcional"
+  ],
+  "T5_ORE_LEVEL3@3": [
+   "Exceptional Titanium Ore",
+   "Minério de Titânio Excepcional"
+  ],
+  "T6_ORE_LEVEL3@3": [
+   "Exceptional Runite Ore",
+   "Minério de Runita Excepcional"
+  ],
+  "T7_ORE_LEVEL3@3": [
+   "Exceptional Meteorite Ore",
+   "Minério de Meteorito Excepcional"
+  ],
+  "T8_ORE_LEVEL3@3": [
+   "Exceptional Adamantium Ore",
+   "Minério de Adamante Excepcional"
+  ],
+  "T4_ORE_LEVEL4@4": [
+   "Pristine Iron Ore",
+   "Minério de Ferro Prístino"
+  ],
+  "T5_ORE_LEVEL4@4": [
+   "Pristine Titanium Ore",
+   "Minério de Titânio Prístino"
+  ],
+  "T6_ORE_LEVEL4@4": [
+   "Pristine Runite Ore",
+   "Minério de Runita Prístino"
+  ],
+  "T7_ORE_LEVEL4@4": [
+   "Pristine Meteorite Ore",
+   "Minério de Meteorito Prístino"
+  ],
+  "T8_ORE_LEVEL4@4": [
+   "Pristine Adamantium Ore",
+   "Minério de Adamante Prístino"
+  ],
+  "T2_HIDE": [
+   "Rugged Hide",
+   "Pelego Rústico"
+  ],
+  "T3_HIDE": [
+   "Thin Hide",
+   "Pelego Fino"
+  ],
+  "T4_HIDE": [
+   "Medium Hide",
+   "Pelego Médio"
+  ],
+  "T5_HIDE": [
+   "Heavy Hide",
+   "Pelego Pesado"
+  ],
+  "T6_HIDE": [
+   "Robust Hide",
+   "Pelego Robusto"
+  ],
+  "T7_HIDE": [
+   "Thick Hide",
+   "Pelego Grosso"
+  ],
+  "T8_HIDE": [
+   "Resilient Hide",
+   "Pelego Resistente"
+  ],
+  "T4_HIDE_LEVEL1@1": [
+   "Uncommon Medium Hide",
+   "Pelego Médio Incomum"
+  ],
+  "T5_HIDE_LEVEL1@1": [
+   "Uncommon Heavy Hide",
+   "Pelego Pesado Incomum"
+  ],
+  "T6_HIDE_LEVEL1@1": [
+   "Uncommon Robust Hide",
+   "Pelego Robusto Incomum"
+  ],
+  "T7_HIDE_LEVEL1@1": [
+   "Uncommon Thick Hide",
+   "Pelego Grosso Incomum"
+  ],
+  "T8_HIDE_LEVEL1@1": [
+   "Uncommon Resilient Hide",
+   "Pelego Resistente Incomum"
+  ],
+  "T4_HIDE_LEVEL2@2": [
+   "Rare Medium Hide",
+   "Pelego Médio Raro"
+  ],
+  "T5_HIDE_LEVEL2@2": [
+   "Rare Heavy Hide",
+   "Pelego Pesado Raro"
+  ],
+  "T6_HIDE_LEVEL2@2": [
+   "Rare Robust Hide",
+   "Pelego Robusto Raro"
+  ],
+  "T7_HIDE_LEVEL2@2": [
+   "Rare Thick Hide",
+   "Pelego Grosso Raro"
+  ],
+  "T8_HIDE_LEVEL2@2": [
+   "Rare Resilient Hide",
+   "Pelego Resistente Raro"
+  ],
+  "T4_HIDE_LEVEL3@3": [
+   "Exceptional Medium Hide",
+   "Pelego Médio Excepcional"
+  ],
+  "T5_HIDE_LEVEL3@3": [
+   "Exceptional Heavy Hide",
+   "Pelego Pesado Excepcional"
+  ],
+  "T6_HIDE_LEVEL3@3": [
+   "Exceptional Robust Hide",
+   "Pelego Robusto Excepcional"
+  ],
+  "T7_HIDE_LEVEL3@3": [
+   "Exceptional Thick Hide",
+   "Pelego Grosso Excepcional"
+  ],
+  "T8_HIDE_LEVEL3@3": [
+   "Exceptional Resilient Hide",
+   "Pelego Resistente Excepcional"
+  ],
+  "T4_HIDE_LEVEL4@4": [
+   "Pristine Medium Hide",
+   "Pelego Médio Prístino"
+  ],
+  "T5_HIDE_LEVEL4@4": [
+   "Pristine Heavy Hide",
+   "Pelego Pesado Prístino"
+  ],
+  "T6_HIDE_LEVEL4@4": [
+   "Pristine Robust Hide",
+   "Pelego Robusto Prístino"
+  ],
+  "T7_HIDE_LEVEL4@4": [
+   "Pristine Thick Hide",
+   "Pelego Grosso Prístino"
+  ],
+  "T8_HIDE_LEVEL4@4": [
+   "Pristine Resilient Hide",
+   "Pelego Resistente Prístino"
+  ],
+  "T2_FIBER": [
+   "Cotton",
+   "Algodão"
+  ],
+  "T3_FIBER": [
+   "Flax",
+   "Linho"
+  ],
+  "T4_FIBER": [
+   "Hemp",
+   "Cânhamo"
+  ],
+  "T5_FIBER": [
+   "Skyflower",
+   "Verbena"
+  ],
+  "T6_FIBER": [
+   "Amberleaf Cotton",
+   "Algodão-dourado"
+  ],
+  "T7_FIBER": [
+   "Sunflax",
+   "Linhossol"
+  ],
+  "T8_FIBER": [
+   "Ghost Hemp",
+   "Cânhamo-fantasma"
+  ],
+  "T4_FIBER_LEVEL1@1": [
+   "Uncommon Hemp",
+   "Cânhamo Incomum"
+  ],
+  "T5_FIBER_LEVEL1@1": [
+   "Uncommon Skyflower",
+   "Verbena Incomum"
+  ],
+  "T6_FIBER_LEVEL1@1": [
+   "Uncommon Amberleaf Cotton",
+   "Algodão-dourado Incomum"
+  ],
+  "T7_FIBER_LEVEL1@1": [
+   "Uncommon Sunflax",
+   "Linhossol Incomum"
+  ],
+  "T8_FIBER_LEVEL1@1": [
+   "Uncommon Ghost Hemp",
+   "Cânhamo-fantasma Incomum"
+  ],
+  "T4_FIBER_LEVEL2@2": [
+   "Rare Hemp",
+   "Cânhamo Raro"
+  ],
+  "T5_FIBER_LEVEL2@2": [
+   "Rare Skyflower",
+   "Verbena Rara"
+  ],
+  "T6_FIBER_LEVEL2@2": [
+   "Rare Amberleaf Cotton",
+   "Algodão-dourado Raro"
+  ],
+  "T7_FIBER_LEVEL2@2": [
+   "Rare Sunflax",
+   "Linhossol Raro"
+  ],
+  "T8_FIBER_LEVEL2@2": [
+   "Rare Ghost Hemp",
+   "Cânhamo-fantasma Raro"
+  ],
+  "T4_FIBER_LEVEL3@3": [
+   "Exceptional Hemp",
+   "Cânhamo Excepcional"
+  ],
+  "T5_FIBER_LEVEL3@3": [
+   "Exceptional Skyflower",
+   "Verbena Excepcional"
+  ],
+  "T6_FIBER_LEVEL3@3": [
+   "Exceptional Amberleaf Cotton",
+   "Algodão-dourado Excepcional"
+  ],
+  "T7_FIBER_LEVEL3@3": [
+   "Exceptional Sunflax",
+   "Linhossol Excepcional"
+  ],
+  "T8_FIBER_LEVEL3@3": [
+   "Exceptional Ghost Hemp",
+   "Cânhamo-fantasma Excepcional"
+  ],
+  "T4_FIBER_LEVEL4@4": [
+   "Pristine Hemp",
+   "Cânhamo Prístino"
+  ],
+  "T5_FIBER_LEVEL4@4": [
+   "Pristine Skyflower",
+   "Verbena Prístina"
+  ],
+  "T6_FIBER_LEVEL4@4": [
+   "Pristine Amberleaf Cotton",
+   "Algodão-dourado Prístino"
+  ],
+  "T7_FIBER_LEVEL4@4": [
+   "Pristine Sunflax",
+   "Linhossol Prístino"
+  ],
+  "T8_FIBER_LEVEL4@4": [
+   "Pristine Ghost Hemp",
+   "Cânhamo-fantasma Prístino"
+  ],
+  "T2_PLANKS": [
+   "Birch Planks",
+   "Tábuas de Bétula"
+  ],
+  "T3_PLANKS": [
+   "Chestnut Planks",
+   "Tábuas de Castanheira"
+  ],
+  "T4_PLANKS": [
+   "Pine Planks",
+   "Tábuas de Pinho"
+  ],
+  "T5_PLANKS": [
+   "Cedar Planks",
+   "Tábuas de Cedro"
+  ],
+  "T6_PLANKS": [
+   "Bloodoak Planks",
+   "Tábuas de Carvalho-sangue"
+  ],
+  "T7_PLANKS": [
+   "Ashenbark Planks",
+   "Tábuas de Freixo"
+  ],
+  "T8_PLANKS": [
+   "Whitewood Planks",
+   "Tábuas de Pau-branco"
+  ],
+  "T4_PLANKS_LEVEL1@1": [
+   "Uncommon Pine Planks",
+   "Tábuas de Pinho Incomuns"
+  ],
+  "T5_PLANKS_LEVEL1@1": [
+   "Uncommon Cedar Planks",
+   "Tábuas de Cedro Incomuns"
+  ],
+  "T6_PLANKS_LEVEL1@1": [
+   "Uncommon Bloodoak Planks",
+   "Tábuas de Carvalho-sangue Incomuns"
+  ],
+  "T7_PLANKS_LEVEL1@1": [
+   "Uncommon Ashenbark Planks",
+   "Tábuas de Freixo Incomuns"
+  ],
+  "T8_PLANKS_LEVEL1@1": [
+   "Uncommon Whitewood Planks",
+   "Tábuas de Pau-branco Incomuns"
+  ],
+  "T4_PLANKS_LEVEL2@2": [
+   "Rare Pine Planks",
+   "Tábuas de Pinho Raras"
+  ],
+  "T5_PLANKS_LEVEL2@2": [
+   "Rare Cedar Planks",
+   "Tábuas de Cedro Raras"
+  ],
+  "T6_PLANKS_LEVEL2@2": [
+   "Rare Bloodoak Planks",
+   "Tábuas de Carvalho-sangue Raras"
+  ],
+  "T7_PLANKS_LEVEL2@2": [
+   "Rare Ashenbark Planks",
+   "Tábuas de Freixo Raras"
+  ],
+  "T8_PLANKS_LEVEL2@2": [
+   "Rare Whitewood Planks",
+   "Tábuas de Pau-branco Raras"
+  ],
+  "T4_PLANKS_LEVEL3@3": [
+   "Exceptional Pine Planks",
+   "Tábuas de Pinho Excepcionais"
+  ],
+  "T5_PLANKS_LEVEL3@3": [
+   "Exceptional Cedar Planks",
+   "Tábuas de Cedro Excepcionais"
+  ],
+  "T6_PLANKS_LEVEL3@3": [
+   "Exceptional Bloodoak Planks",
+   "Tábuas de Carvalho-sangue Excepcionais"
+  ],
+  "T7_PLANKS_LEVEL3@3": [
+   "Exceptional Ashenbark Planks",
+   "Tábuas de Freixo Excepcionais"
+  ],
+  "T8_PLANKS_LEVEL3@3": [
+   "Exceptional Whitewood Planks",
+   "Tábuas de Pau-branco Excepcionais"
+  ],
+  "T4_PLANKS_LEVEL4@4": [
+   "Pristine Pine Planks",
+   "Tábuas de Pinho Prístino"
+  ],
+  "T5_PLANKS_LEVEL4@4": [
+   "Pristine Cedar Planks",
+   "Tábuas de Cedro Prístinas"
+  ],
+  "T6_PLANKS_LEVEL4@4": [
+   "Pristine Bloodoak Planks",
+   "Tábuas de Carvalho-sangue Prístinas"
+  ],
+  "T7_PLANKS_LEVEL4@4": [
+   "Pristine Ashenbark Planks",
+   "Tábuas de Freixo Prístinas"
+  ],
+  "T8_PLANKS_LEVEL4@4": [
+   "Pristine Whitewood Planks",
+   "Tábuas de Pau-branco Prístinas"
+  ],
+  "T2_STONEBLOCK": [
+   "Limestone Block",
+   "Bloco de Calcário"
+  ],
+  "T3_STONEBLOCK": [
+   "Sandstone Block",
+   "Bloco de Arenito"
+  ],
+  "T4_STONEBLOCK": [
+   "Travertine Block",
+   "Bloco de Travertino"
+  ],
+  "T5_STONEBLOCK": [
+   "Granite Block",
+   "Bloco de Granito"
+  ],
+  "T6_STONEBLOCK": [
+   "Slate Block",
+   "Bloco de Ardósia"
+  ],
+  "T7_STONEBLOCK": [
+   "Basalt Block",
+   "Bloco de Basalto"
+  ],
+  "T8_STONEBLOCK": [
+   "Marble Block",
+   "Bloco de Mármore"
+  ],
+  "T2_METALBAR": [
+   "Copper Bar",
+   "Barra de Cobre"
+  ],
+  "T3_METALBAR": [
+   "Bronze Bar",
+   "Barra de Bronze"
+  ],
+  "T4_METALBAR": [
+   "Steel Bar",
+   "Barra de Aço"
+  ],
+  "T5_METALBAR": [
+   "Titanium Steel Bar",
+   "Barra de Aço Titânio"
+  ],
+  "T6_METALBAR": [
+   "Runite Steel Bar",
+   "Barra de Aço Runita"
+  ],
+  "T7_METALBAR": [
+   "Meteorite Steel Bar",
+   "Barra de Aço Meteorito"
+  ],
+  "T8_METALBAR": [
+   "Adamantium Steel Bar",
+   "Barra de Aço de Adamante"
+  ],
+  "T4_METALBAR_LEVEL1@1": [
+   "Uncommon Steel Bar",
+   "Barra de Aço Incomum"
+  ],
+  "T5_METALBAR_LEVEL1@1": [
+   "Uncommon Titanium Steel Bar",
+   "Barra de Aço Titânio Incomum"
+  ],
+  "T6_METALBAR_LEVEL1@1": [
+   "Uncommon Runite Steel Bar",
+   "Barra de Aço Runita Incomum"
+  ],
+  "T7_METALBAR_LEVEL1@1": [
+   "Uncommon Meteorite Steel Bar",
+   "Barra de Aço Meteorito Incomum"
+  ],
+  "T8_METALBAR_LEVEL1@1": [
+   "Uncommon Adamantium Steel Bar",
+   "Barra de Aço de Adamante Incomum"
+  ],
+  "T4_METALBAR_LEVEL2@2": [
+   "Rare Steel Bar",
+   "Barra de Aço Rara"
+  ],
+  "T5_METALBAR_LEVEL2@2": [
+   "Rare Titanium Steel Bar",
+   "Barra de Aço Titânio Rara"
+  ],
+  "T6_METALBAR_LEVEL2@2": [
+   "Rare Runite Steel Bar",
+   "Barra de Aço Runita Rara"
+  ],
+  "T7_METALBAR_LEVEL2@2": [
+   "Rare Meteorite Steel Bar",
+   "Barra de Aço Meteorito Rara"
+  ],
+  "T8_METALBAR_LEVEL2@2": [
+   "Rare Adamantium Steel Bar",
+   "Barra de Aço de Adamante Rara"
+  ],
+  "T4_METALBAR_LEVEL3@3": [
+   "Exceptional Steel Bar",
+   "Barra de Aço Excepcional"
+  ],
+  "T5_METALBAR_LEVEL3@3": [
+   "Exceptional Titanium Steel Bar",
+   "Barra de Aço Titânio Excepcional"
+  ],
+  "T6_METALBAR_LEVEL3@3": [
+   "Exceptional Runite Steel Bar",
+   "Barra de Aço Runita Excepcional"
+  ],
+  "T7_METALBAR_LEVEL3@3": [
+   "Exceptional Meteorite Steel Bar",
+   "Barra de Aço Meteorito Excepcional"
+  ],
+  "T8_METALBAR_LEVEL3@3": [
+   "Exceptional Adamantium Steel Bar",
+   "Barra de Aço de Adamante Excepcional"
+  ],
+  "T4_METALBAR_LEVEL4@4": [
+   "Pristine Steel Bar",
+   "Barra de Aço Prístino"
+  ],
+  "T5_METALBAR_LEVEL4@4": [
+   "Pristine Titanium Steel Bar",
+   "Barra de Aço Titânio Prístina"
+  ],
+  "T6_METALBAR_LEVEL4@4": [
+   "Pristine Runite Steel Bar",
+   "Barra de Aço Runita Prístina"
+  ],
+  "T7_METALBAR_LEVEL4@4": [
+   "Pristine Meteorite Steel Bar",
+   "Barra de Aço Meteorito Prístina"
+  ],
+  "T8_METALBAR_LEVEL4@4": [
+   "Pristine Adamantium Steel Bar",
+   "Barra de Aço de Adamante Prístina"
+  ],
+  "T2_LEATHER": [
+   "Stiff Leather",
+   "Couro Esticado"
+  ],
+  "T3_LEATHER": [
+   "Thick Leather",
+   "Couro Grosso"
+  ],
+  "T4_LEATHER": [
+   "Worked Leather",
+   "Couro Trabalhado"
+  ],
+  "T5_LEATHER": [
+   "Cured Leather",
+   "Couro Curtido"
+  ],
+  "T6_LEATHER": [
+   "Hardened Leather",
+   "Couro Endurecido"
+  ],
+  "T7_LEATHER": [
+   "Reinforced Leather",
+   "Couro Reforçado"
+  ],
+  "T8_LEATHER": [
+   "Fortified Leather",
+   "Couro Fortificado"
+  ],
+  "T4_LEATHER_LEVEL1@1": [
+   "Uncommon Worked Leather",
+   "Couro Trabalhado Incomum"
+  ],
+  "T5_LEATHER_LEVEL1@1": [
+   "Uncommon Cured Leather",
+   "Couro Curtido Incomum"
+  ],
+  "T6_LEATHER_LEVEL1@1": [
+   "Uncommon Hardened Leather",
+   "Couro Endurecido Incomum"
+  ],
+  "T7_LEATHER_LEVEL1@1": [
+   "Uncommon Reinforced Leather",
+   "Couro Reforçado Incomum"
+  ],
+  "T8_LEATHER_LEVEL1@1": [
+   "Uncommon Fortified Leather",
+   "Couro Fortificado Incomum"
+  ],
+  "T4_LEATHER_LEVEL2@2": [
+   "Rare Worked Leather",
+   "Couro Trabalhado Raro"
+  ],
+  "T5_LEATHER_LEVEL2@2": [
+   "Rare Cured Leather",
+   "Couro Curtido Raro"
+  ],
+  "T6_LEATHER_LEVEL2@2": [
+   "Rare Hardened Leather",
+   "Couro Endurecido Raro"
+  ],
+  "T7_LEATHER_LEVEL2@2": [
+   "Rare Reinforced Leather",
+   "Couro Reforçado Raro"
+  ],
+  "T8_LEATHER_LEVEL2@2": [
+   "Rare Fortified Leather",
+   "Couro Fortificado Raro"
+  ],
+  "T4_LEATHER_LEVEL3@3": [
+   "Exceptional Worked Leather",
+   "Couro Trabalhado Excepcional"
+  ],
+  "T5_LEATHER_LEVEL3@3": [
+   "Exceptional Cured Leather",
+   "Couro Curtido Excepcional"
+  ],
+  "T6_LEATHER_LEVEL3@3": [
+   "Exceptional Hardened Leather",
+   "Couro Endurecido Excepcional"
+  ],
+  "T7_LEATHER_LEVEL3@3": [
+   "Exceptional Reinforced Leather",
+   "Couro Reforçado Excepcional"
+  ],
+  "T8_LEATHER_LEVEL3@3": [
+   "Exceptional Fortified Leather",
+   "Couro Fortificado Excepcional"
+  ],
+  "T4_LEATHER_LEVEL4@4": [
+   "Pristine Worked Leather",
+   "Couro Trabalhado Prístino"
+  ],
+  "T5_LEATHER_LEVEL4@4": [
+   "Pristine Cured Leather",
+   "Couro Curtido Prístino"
+  ],
+  "T6_LEATHER_LEVEL4@4": [
+   "Pristine Hardened Leather",
+   "Couro Endurecido Prístino"
+  ],
+  "T7_LEATHER_LEVEL4@4": [
+   "Pristine Reinforced Leather",
+   "Couro Reforçado Prístino"
+  ],
+  "T8_LEATHER_LEVEL4@4": [
+   "Pristine Fortified Leather",
+   "Couro Fortificado Prístino"
+  ],
+  "T2_CLOTH": [
+   "Simple Cloth",
+   "Tecido Simples"
+  ],
+  "T3_CLOTH": [
+   "Neat Cloth",
+   "Tecido Limpo"
+  ],
+  "T4_CLOTH": [
+   "Fine Cloth",
+   "Tecido Fino"
+  ],
+  "T5_CLOTH": [
+   "Ornate Cloth",
+   "Tecido Ornado"
+  ],
+  "T6_CLOTH": [
+   "Lavish Cloth",
+   "Tecido Rico"
+  ],
+  "T7_CLOTH": [
+   "Opulent Cloth",
+   "Tecido Opulento"
+  ],
+  "T8_CLOTH": [
+   "Baroque Cloth",
+   "Tecido Barroco"
+  ],
+  "T4_CLOTH_LEVEL1@1": [
+   "Uncommon Fine Cloth",
+   "Tecido Fino Incomum"
+  ],
+  "T5_CLOTH_LEVEL1@1": [
+   "Uncommon Ornate Cloth",
+   "Tecido Ornado Incomum"
+  ],
+  "T6_CLOTH_LEVEL1@1": [
+   "Uncommon Lavish Cloth",
+   "Tecido Rico Incomum"
+  ],
+  "T7_CLOTH_LEVEL1@1": [
+   "Uncommon Opulent Cloth",
+   "Tecido Opulento Incomum"
+  ],
+  "T8_CLOTH_LEVEL1@1": [
+   "Uncommon Baroque Cloth",
+   "Tecido Barroco Incomum"
+  ],
+  "T4_CLOTH_LEVEL2@2": [
+   "Rare Fine Cloth",
+   "Tecido Fino Raro"
+  ],
+  "T5_CLOTH_LEVEL2@2": [
+   "Rare Ornate Cloth",
+   "Tecido Ornado Raro"
+  ],
+  "T6_CLOTH_LEVEL2@2": [
+   "Rare Lavish Cloth",
+   "Tecido Rico Raro"
+  ],
+  "T7_CLOTH_LEVEL2@2": [
+   "Rare Opulent Cloth",
+   "Tecido Opulento Raro"
+  ],
+  "T8_CLOTH_LEVEL2@2": [
+   "Rare Baroque Cloth",
+   "Tecido Barroco Raro"
+  ],
+  "T4_CLOTH_LEVEL3@3": [
+   "Exceptional Fine Cloth",
+   "Tecido Fino Excepcional"
+  ],
+  "T5_CLOTH_LEVEL3@3": [
+   "Exceptional Ornate Cloth",
+   "Tecido Ornado Excepcional"
+  ],
+  "T6_CLOTH_LEVEL3@3": [
+   "Exceptional Lavish Cloth",
+   "Tecido Rico Excepcional"
+  ],
+  "T7_CLOTH_LEVEL3@3": [
+   "Exceptional Opulent Cloth",
+   "Tecido Opulento Excepcional"
+  ],
+  "T8_CLOTH_LEVEL3@3": [
+   "Exceptional Baroque Cloth",
+   "Tecido Barroco Excepcional"
+  ],
+  "T4_CLOTH_LEVEL4@4": [
+   "Pristine Fine Cloth",
+   "Tecido Fino Prístino"
+  ],
+  "T5_CLOTH_LEVEL4@4": [
+   "Pristine Ornate Cloth",
+   "Tecido Ornado Prístino"
+  ],
+  "T6_CLOTH_LEVEL4@4": [
+   "Pristine Lavish Cloth",
+   "Tecido Rico Prístino"
+  ],
+  "T7_CLOTH_LEVEL4@4": [
+   "Pristine Opulent Cloth",
+   "Tecido Opulento Prístino"
+  ],
+  "T8_CLOTH_LEVEL4@4": [
+   "Pristine Baroque Cloth",
+   "Tecido Barroco Prístino"
+  ]
+ }
+}

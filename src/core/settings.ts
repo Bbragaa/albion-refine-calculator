@@ -21,6 +21,8 @@ export interface Settings {
   over: boolean;                 // allow up to 130% load (80% speed)
   stepMin: number;               // minutes between neighboring cities, loaded
   backpacks: Record<ResKey, number>;   // harvester backpack tier owned per resource (0 = none)
+  tpBack: boolean;                // Travel Planner back empty after every loaded leg, instead of walking
+  tpCost: number;                 // silver per Travel Planner trip, empty inventory
 }
 
 export const DEFAULT_FEE = 960;   // one Thetford smelter's fee, seen in game; every station sets its own
@@ -33,4 +35,5 @@ export const DEFAULT_SETTINGS: Settings = {
   budget: 1_000_000, minMargin: 15,
   maxLoad: 0, gearKg: 0, pie: true, pieCost: 4100, over: false, stepMin: 15,
   backpacks: { ore: 0, wood: 0, fiber: 0, hide: 0, rock: 0 },
+  tpBack: false, tpCost: 50_000,
 };

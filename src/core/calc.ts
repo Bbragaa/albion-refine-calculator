@@ -127,6 +127,7 @@ export interface Haul {
   tIn: number; tOut: number; trips: number; hours: number;
   sets: number;      // recipe sets that fit in one trip
   pies: number; pieCost: number; longLeg: boolean; backpack: boolean;
+  tpCost: number;    // silver spent Travel-Plannering back empty; 0 unless settings.tpBack
 }
 
 /** Same haul, but with `over` forced one way or the other — lets the UI compare both load strategies. */
@@ -149,12 +150,15 @@ export function haul(ctx: Ctx, u: Unit, b: Batch): Haul {
   const legMin = (far: boolean, n: number) => far && safe ? n * loadedStepMin : 0;
   const pieLeg = (m: number) => m ? Math.ceil((m + 5) / 30) : 0;
   const pies = s.pie && safe ? tIn * pieLeg(legMin(buyFar, sIn)) + tOut * pieLeg(legMin(sellFar, sOut)) : 0;
+  // Travel Planner back: the loaded leg still takes the walk, but the empty return is instant and costs silver instead
+  const returnMin = s.tpBack ? 0 : s.stepMin;
   return {
     nRaw, nLow, inKg, outKg, cap, buyFar, sellFar, sIn, sOut, safe, tIn, tOut, trips: tIn + tOut,
-    hours: safe ? (tIn * sIn + tOut * sOut) * (loadedStepMin + s.stepMin) / 60 : NaN,   // loaded one way, empty back at normal speed
+    hours: safe ? (tIn * sIn + tOut * sOut) * (loadedStepMin + returnMin) / 60 : NaN,
     sets: cap > 0 ? Math.floor(cap / (u.rawQ * rawKg + u.lowQ * lowKg)) : 0,
     pies, pieCost: pies * s.pieCost,
     longLeg: s.pie && Math.max(legMin(buyFar, sIn), legMin(sellFar, sOut)) + 5 > 30,
     backpack: rawKg < weightOf(r.raw),
+    tpCost: s.tpBack && safe ? (tIn + tOut) * s.tpCost : 0,
   };
 }

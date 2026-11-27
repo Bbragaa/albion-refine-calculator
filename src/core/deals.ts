@@ -23,9 +23,9 @@ export function bestDeals(ctx: Ctx, sortBy: 'profit' | 'hour', limit = 3): Deal[
       if (qty <= 0) continue;
       const b = batch(u, qty), h = haul(ctx, u, b);
       if (isNaN(h.hours)) continue;   // route leaves the safe ring
-      const profit = b.profit - h.pieCost;
+      const profit = b.profit - h.pieCost - h.tpCost;
       if (profit <= 0) continue;
-      const d = { u, b, h, profit, invest: b.invest + h.pieCost, perHour: profit / (OVERHEAD_H + h.hours) };
+      const d = { u, b, h, profit, invest: b.invest + h.pieCost + h.tpCost, perHour: profit / (OVERHEAD_H + h.hours) };
       if (!top || score(d) > score(top)) top = d;
     }
     if (top) deals.push(top);
@@ -83,11 +83,11 @@ export function buyHere(ctx: Ctx, here: string, limit = 10): BuyIdea[] {
       if (qty <= 0) continue;
       const b = batch(u, qty), h = haul(ctx, u, b);
       if (isNaN(h.hours)) continue;
-      const profit = b.profit - h.pieCost;
+      const profit = b.profit - h.pieCost - h.tpCost;
       if (profit <= 0) continue;
       const idea: BuyIdea = {
         u, b, h, order, maxPrice, fillHours: (h.nRaw / vol.perDay) * 24,
-        profit, invest: b.invest + h.pieCost, perTrip: profit / Math.max(1, h.trips),
+        profit, invest: b.invest + h.pieCost + h.tpCost, perTrip: profit / Math.max(1, h.trips),
       };
       if (!best || idea.perTrip > best.perTrip) best = idea;
     }

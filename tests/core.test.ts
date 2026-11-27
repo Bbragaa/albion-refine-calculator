@@ -77,6 +77,17 @@ describe('hauling', () => {
     expect(over.tIn).toBeLessThanOrEqual(normal.tIn);
     expect(over.hours).toBeGreaterThan(normal.hours);   // same trip count here, but the loaded leg is slower
   });
+  it('trades the walk back for a Travel Planner trip when tpBack is on', () => {
+    const c = ctx(
+      { T3_FIBER: { Martlock: pp(77) }, T2_CLOTH: { Martlock: pp(10) }, T3_CLOTH: { Lymhurst: pp(160) } },
+      { maxLoad: 4041, pie: false, stepMin: 15, tpBack: true, tpCost: 50_000 },
+    );
+    const u = unit(c, findRecipe('fiber', 3, 0)!, 'Lymhurst', 'Martlock', 'Lymhurst');
+    const h = haul(c, u, batch(u, 1000));
+    expect(h.tIn).toBe(1);
+    expect(h.tpCost).toBe(h.tIn * 50_000);               // one teleport back for the one loaded leg in
+    expect(h.hours).toBeCloseTo(h.tIn * h.sIn * 15 / 60, 6);   // loaded one way only, no walk back
+  });
 });
 
 describe('price falls back to the 7-day average', () => {

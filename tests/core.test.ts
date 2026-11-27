@@ -107,6 +107,45 @@ describe('price falls back to the 7-day average', () => {
   });
 });
 
+describe('big-batch pricing: size and trust are independent', () => {
+  // default buyMode is 'direct', so a 'buy' quote reads the sell-order price (pp's first argument)
+  const marketOf = (live: number, avg: number, perDay: number) => ctx(
+    { T4_ORE: { Thetford: pp(live) } },
+    {},
+    { T4_ORE: { Thetford: { perDay, avg } } },
+  );
+
+  it('leaves a trustworthy price alone for a small batch, live or safe', () => {
+    const c = marketOf(105, 100, 10000);   // within 30% of avg: trustworthy
+    expect(quote({ ...c, s: { ...c.s, basis: 'live' } }, 'T4_ORE', 'Thetford', 'buy', 10)?.p).toBeCloseTo(105, 1);
+    expect(quote({ ...c, s: { ...c.s, basis: 'safe' } }, 'T4_ORE', 'Thetford', 'buy', 10)?.p).toBeCloseTo(105, 1);
+  });
+
+  it('live trusts an outlier price for a small batch; safe swaps it for the average', () => {
+    const c = marketOf(50, 100, 10000);   // 50% off avg: not trustworthy
+    expect(quote({ ...c, s: { ...c.s, basis: 'live' } }, 'T4_ORE', 'Thetford', 'buy', 10)?.p).toBeCloseTo(50, 1);
+    expect(quote({ ...c, s: { ...c.s, basis: 'safe' } }, 'T4_ORE', 'Thetford', 'buy', 10)?.p).toBeCloseTo(100, 1);
+  });
+
+  it('a batch the size of a full day of volume converges on the average either way', () => {
+    const c = marketOf(50, 100, 1000);   // outlier live price, but qty == perDay
+    expect(quote({ ...c, s: { ...c.s, basis: 'live' } }, 'T4_ORE', 'Thetford', 'buy', 1000)?.p).toBe(100);
+    expect(quote({ ...c, s: { ...c.s, basis: 'safe' } }, 'T4_ORE', 'Thetford', 'buy', 1000)?.p).toBe(100);
+    // more than a day doesn't push it past the average: there's no data to justify going further
+    expect(quote({ ...c, s: { ...c.s, basis: 'live' } }, 'T4_ORE', 'Thetford', 'buy', 5000)?.p).toBe(100);
+  });
+
+  it('blends proportionally at half a day of volume', () => {
+    const c = marketOf(100, 200, 1000);   // trustworthy-or-not doesn't matter here since the batch itself drives it
+    expect(quote(c, 'T4_ORE', 'Thetford', 'buy', 500)?.p).toBeCloseTo(150, 1);
+  });
+
+  it('applies no size adjustment when qty is not given yet', () => {
+    const c = marketOf(100, 200, 1000);
+    expect(quote(c, 'T4_ORE', 'Thetford', 'buy')?.p).toBeCloseTo(100, 1);
+  });
+});
+
 describe('buy here', () => {
   // Flax in Martlock, Simple Cloth in Martlock, Neat Cloth sells at 160 in Lymhurst: 15% margin allows ~85 per Flax
   const vol = (perDay: number, avg: number) => ({ perDay, avg });

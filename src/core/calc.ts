@@ -21,29 +21,41 @@ export const priceKey = (id: string, city: string, side: Side) => `${id}@${city}
 const none = (id: string, city: string, side: Side): Quote =>
   ({ p: 0, city, key: priceKey(id, city, side), ts: null, perDay: 0, avg: 0, missing: true });
 
-/** The price you'd pay (buy) or get (sell) for one unit in a city, following your buy/sell mode and price basis. */
-export function quote(ctx: Ctx, id: string, city: string, side: Side): Quote | null {
+/**
+ * The price you'd pay (buy) or get (sell) for one unit in a city. `qty`, when known, is this item's own
+ * physical quantity in the trade (not the recipe's batch size) — leave it out while that size isn't known yet.
+ */
+export function quote(ctx: Ctx, id: string, city: string, side: Side, qty?: number): Quote | null {
   const v = ctx.m.volume[id]?.[city];
   const base = { city, key: priceKey(id, city, side), perDay: v?.perDay ?? 0, avg: v?.avg ?? 0 };
   if (base.key in ctx.ovr) return { ...base, p: ctx.ovr[base.key], ts: null, manual: true };
   const d = ctx.m.prices[id]?.[city];
   const fromSellOrders = side === 'buy' ? ctx.s.buyMode === 'direct' : ctx.s.sellMode === 'order';
-  let p = d ? (fromSellOrders ? d.sell : d.buy) : 0;
-  const ts = d ? (fromSellOrders ? d.sellTs : d.buyTs) : null;
-  // big batches go through several orders: "safe" prices them at the worse of the best order and the 7-day average
-  if (p > 0 && ctx.s.basis === 'safe' && base.avg) p = side === 'buy' ? Math.max(p, base.avg) : Math.min(p, base.avg);
-  if (p > 0) return { ...base, p, ts };
+  const raw = d ? (fromSellOrders ? d.sell : d.buy) : 0;
+  const rawTs = d ? (fromSellOrders ? d.sellTs : d.buyTs) : null;
+  if (raw > 0) {
+    // "safe" never anchors on a single order that's far from its own 7-day average, no matter the batch
+    // size — that's a property of the one price, not of how much you're trading
+    const rawTrustworthy = base.avg > 0 && Math.abs(raw / base.avg - 1) <= 0.3;
+    const anchor = ctx.s.basis === 'safe' && !rawTrustworthy ? base.avg : raw;
+    // a big batch always blends toward the 7-day average as it works through the book, in both modes —
+    // a more realistic execution price, not a safety preference
+    const ratio = qty !== undefined && base.perDay > 0 ? Math.min(qty / base.perDay, 1) : 0;
+    const p = anchor + ratio * (base.avg - anchor);
+    const ts = anchor === raw && ratio === 0 ? rawTs : null;   // ts means "this exact number was seen live at this time"
+    return { ...base, p, ts };
+  }
   // no live order to read right now (common for buy orders specifically): the 7-day average beats giving up
   if (base.avg > 0) return { ...base, p: base.avg, ts: null, avgFallback: true };
   return null;
 }
 
 /** Like quote(), but never null, and city BEST picks the best price on the safe ring. */
-export function pick(ctx: Ctx, id: string, city: string, side: Side): Quote {
-  if (city !== BEST) return quote(ctx, id, city, side) ?? none(id, city, side);
+export function pick(ctx: Ctx, id: string, city: string, side: Side, qty?: number): Quote {
+  if (city !== BEST) return quote(ctx, id, city, side, qty) ?? none(id, city, side);
   let best: Quote | null = null;
   for (const c of RING) {
-    const q = quote(ctx, id, c, side);
+    const q = quote(ctx, id, c, side, qty);
     if (q && (!best || (side === 'buy' ? q.p < best.p : q.p > best.p))) best = q;
   }
   return best ?? none(id, RING[0], side);

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { findRecipe, steps } from '../src/core/game.ts';
 import { batch, breakEven, haul, unit, type Ctx } from '../src/core/calc.ts';
+import { buyHere } from '../src/core/deals.ts';
 import { emptyMarket, type Market, type PricePoint } from '../src/core/market.ts';
 import { DEFAULT_SETTINGS, type Settings } from '../src/core/settings.ts';
 
@@ -63,5 +64,26 @@ describe('hauling', () => {
     expect(h.tIn).toBe(1);
     expect(h.pies).toBe(2);
     expect(h.longLeg).toBe(true);
+  });
+});
+
+describe('buy here', () => {
+  // Flax in Martlock, Simple Cloth in Martlock, Neat Cloth sells at 160 in Lymhurst: 15% margin allows ~85 per Flax
+  const vol = (perDay: number, avg: number) => ({ perDay, avg });
+  const market = (topFlaxOrder: number) => ctx(
+    { T3_FIBER: { Martlock: pp(110, topFlaxOrder) }, T2_CLOTH: { Martlock: pp(13, 12) }, T3_CLOTH: { Lymhurst: pp(160) } },
+    { maxLoad: 4041, minMargin: 15 },
+    { T3_FIBER: { Martlock: vol(100000, 105) }, T2_CLOTH: { Martlock: vol(200000, 12) }, T3_CLOTH: { Lymhurst: vol(300000, 156) } },
+  );
+
+  it('outbids the top order by 1 when that still keeps the margin', () => {
+    const [idea] = buyHere(market(70), 'Martlock');
+    expect(idea.u.r.out).toBe('T3_CLOTH');
+    expect(idea.order).toBe(71);
+    expect(idea.order).toBeLessThanOrEqual(idea.maxPrice);
+    expect(idea.profit).toBeGreaterThan(0);
+  });
+  it('skips it when the queue is already above the margin limit', () => {
+    expect(buyHere(market(98), 'Martlock').some(i => i.u.r.out === 'T3_CLOTH')).toBe(false);
   });
 });

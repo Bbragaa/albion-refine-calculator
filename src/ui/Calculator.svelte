@@ -7,8 +7,9 @@
 
   const recipes = $derived(recipesOf(calc.res));
   const r = $derived(recipes.find(x => x.t === calc.t && x.e === calc.e) ?? recipes[0]);
-  const city = (opt: string) => (opt === '=' ? calc.refine : opt);
-  const u = $derived(unit(ctx(), r, calc.refine, city(calc.buy), city(calc.sell)));
+  const city = (opt: string) => (opt === '=' ? refineCity : opt);
+  const refineCity = $derived(calc.refine === BEST ? BONUS_CITY[calc.res] : calc.refine);
+  const u = $derived(unit(ctx(), r, refineCity, city(calc.buy), city(calc.sell)));
   const qty = $derived(Math.max(0, Math.floor(calc.qty || 0)));
   const b = $derived(batch(u, qty));
   const h = $derived(haul(ctx(), u, b));
@@ -16,7 +17,7 @@
   const invest = $derived(b.invest + h.pieCost);
   // stacked refining: what the lower-tier input costs if you refine it yourself here
   const lowerRecipe = $derived(r.low ? recipes.find(x => x.out === r.low) : undefined);
-  const make = $derived(lowerRecipe ? unit(ctx(), lowerRecipe, calc.refine, city(calc.buy), city(calc.sell)) : null);
+  const make = $derived(lowerRecipe ? unit(ctx(), lowerRecipe, refineCity, city(calc.buy), city(calc.sell)) : null);
   const canMake = $derived(!!make && !make.raw.missing && !make.low?.missing && !!u.low && !u.low.missing);
 
   const outName = (x: Recipe) => x.amount > 1 ? `${nameOf(x.out, ui.lang)} ← ${nameOf(x.raw, ui.lang)}` : nameOf(x.out, ui.lang);
@@ -25,7 +26,7 @@
 
   function pickRes(res: ResKey) {
     calc.res = res;
-    calc.refine = BONUS_CITY[res];
+    calc.refine = BEST;
     if (!recipesOf(res).some(x => x.t === calc.t && x.e === calc.e)) calc.e = 0;
   }
   function pickItem(value: string) {
@@ -73,14 +74,17 @@
       <select bind:value={calc.buy}>{#each cityOptions('buy') as [v, l] (v)}<option value={v}>{l}</option>{/each}</select>
     </label>
     <label class="field">{t('refineCity')}
-      <select bind:value={calc.refine}>{#each CITIES as c (c)}<option value={c}>{c}</option>{/each}</select>
+      <select bind:value={calc.refine}>
+        <option value={BEST}>{t('bestRefineCity')}</option>
+        {#each CITIES as c (c)}<option value={c}>{c}</option>{/each}
+      </select>
     </label>
     <label class="field">{t('sellCity')}
       <select bind:value={calc.sell}>{#each cityOptions('sell') as [v, l] (v)}<option value={v}>{l}</option>{/each}</select>
     </label>
   </div>
   <p class="hint">
-    {#if BONUS_CITY[calc.res] === calc.refine}<span class="chip pos">{t('cityBonus')}</span>{:else}{t('noCityBonus', { city: BONUS_CITY[calc.res] })}{/if}
+    {#if BONUS_CITY[calc.res] === refineCity}<span class="chip pos">{t('cityBonus')}</span>{:else}{t('noCityBonus', { city: BONUS_CITY[calc.res] })}{/if}
     {#if settings.dailyRes === calc.res && settings.daily}<span class="chip pos">{t('dailyChip', { n: settings.daily })}</span>{/if}
     <button type="button" class="link" onclick={useAllFocus}>{t('useAllFocus', { n: money(Math.floor(settings.focusAvail / u.focusU)) })}</button>
   </p>
@@ -123,7 +127,7 @@
     <dl>
       <dt>{t('returnRate')}</dt><dd>{settings.focus ? pct(u.rrrF) + ' / ' : ''}{pct(u.rrrN)}</dd>
       <dt>{t('materials')}</dt><dd>{money(b.used * u.matGross)}</dd>
-      <dt>{t('stationFee', { fee: money(settings.fees[calc.refine] ?? 960) })}</dt><dd>{money(qty * u.fee)}</dd>
+      <dt>{t('stationFee', { fee: money(settings.fees[refineCity] ?? 960) })}</dt><dd>{money(qty * u.fee)}</dd>
       {#if h.pies}<dt>{t('pies', { n: h.pies })}</dt><dd>{money(h.pieCost)}</dd>{/if}
       <dt><b>{t('youSpend')}</b></dt><dd><b>{money(invest)}</b></dd>
       <dt>{t('saleValue')}</dt><dd>{money(qty * u.out.p)}</dd>
@@ -137,9 +141,9 @@
     </dl>
     <dl>
       <dt>{t('materialsWeigh')}{h.backpack ? ` (${t('backpackOn')})` : ''}</dt><dd>{money(h.inKg)} kg</dd>
-      <dt>{u.raw.city} → {calc.refine}</dt><dd>{tripTxt(h.buyFar, h.tIn, h.sIn)}</dd>
+      <dt>{u.raw.city} → {refineCity}</dt><dd>{tripTxt(h.buyFar, h.tIn, h.sIn)}</dd>
       <dt>{t('outputWeighs')}</dt><dd>{money(h.outKg)} kg</dd>
-      <dt>{calc.refine} → {u.out.city}</dt><dd>{tripTxt(h.sellFar, h.tOut, h.sOut)}</dd>
+      <dt>{refineCity} → {u.out.city}</dt><dd>{tripTxt(h.sellFar, h.tOut, h.sOut)}</dd>
       {#if h.cap > 0}<dt>{t('oneTrip')}</dt><dd>{money(Math.floor(h.sets * u.rawQ))} + {money(Math.floor(h.sets * u.lowQ))}</dd>
       {:else if h.buyFar || h.sellFar}<dt class="stale">{t('setMaxLoad')}</dt><dd></dd>{/if}
       <dt>{t('stacks')}</dt><dd>{Math.ceil(h.nRaw / 999) + Math.ceil(h.nLow / 999)} / {Math.ceil(qty / 999)}</dd>

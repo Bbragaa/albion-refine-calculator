@@ -9,7 +9,7 @@ export const EN = {
 
   resource: 'Resource', 'res.ore': 'Ore → Bars', 'res.wood': 'Wood → Planks', 'res.fiber': 'Fiber → Cloth', 'res.hide': 'Hide → Leather', 'res.rock': 'Stone → Blocks',
   item: 'Item', howMany: 'How many', buyCity: 'Buy in', refineCity: 'Refine in', sellCity: 'Sell in',
-  sameAsRefine: 'Same as refining', cheapestCity: 'Cheapest city', bestCity: 'Best-paying city',
+  sameAsRefine: 'Same as refining', cheapestCity: 'Cheapest city', bestCity: 'Best-paying city', bestRefineCity: 'Best (bonus city)',
   cityBonus: '+40% city bonus', noCityBonus: 'No city bonus here; this resource refines best in {city}.', dailyChip: '+{n}% daily bonus',
   useAllFocus: 'Use all my focus: {n} units',
   buyIn: 'buy in {city}', sellIn: 'sell in {city}', noData: 'no data, type the price', yourPrice: 'your price', useMarket: 'use market', avg7: '7-day avg {p}',
@@ -72,7 +72,7 @@ export const PT: Record<Key, string> = {
 
   resource: 'Recurso', 'res.ore': 'Minério → Barras', 'res.wood': 'Madeira → Tábuas', 'res.fiber': 'Fibra → Tecido', 'res.hide': 'Pele → Couro', 'res.rock': 'Pedra → Blocos',
   item: 'Item', howMany: 'Quantidade', buyCity: 'Comprar em', refineCity: 'Refinar em', sellCity: 'Vender em',
-  sameAsRefine: 'Mesma do refino', cheapestCity: 'Cidade mais barata', bestCity: 'Cidade que paga mais',
+  sameAsRefine: 'Mesma do refino', cheapestCity: 'Cidade mais barata', bestCity: 'Cidade que paga mais', bestRefineCity: 'Melhor (cidade de bônus)',
   cityBonus: '+40% da cidade', noCityBonus: 'Sem bônus aqui; esse recurso rende mais em {city}.', dailyChip: '+{n}% de bônus diário',
   useAllFocus: 'Usar todo o foco: {n} unidades',
   buyIn: 'compra em {city}', sellIn: 'venda em {city}', noData: 'sem dados, digite o preço', yourPrice: 'seu preço', useMarket: 'usar o mercado', avg7: 'média 7 dias {p}',

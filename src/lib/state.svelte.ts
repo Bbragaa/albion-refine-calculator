@@ -37,8 +37,8 @@ persist('ar.ui', () => ui);
 export const settings = $state<Settings>(load('ar.settings', structuredClone(DEFAULT_SETTINGS)));
 persist('ar.settings', () => settings);
 
-/** What the calculator shows. buy/sell: a city, '=' for the refining city, or 'best'. */
-export const calc = $state(load('ar.calc', { res: 'fiber' as ResKey, t: 4, e: 0, qty: 100, buy: '=', refine: 'Lymhurst', sell: '=' }));
+/** What the calculator shows. buy/sell: a city, '=' for the refining city, or 'best'. refine: a city, or 'best' for the resource's bonus city. */
+export const calc = $state(load('ar.calc', { res: 'fiber' as ResKey, t: 4, e: 0, qty: 100, buy: '=', refine: 'best', sell: '=' }));
 persist('ar.calc', () => calc);
 
 export const overrides = $state<Overrides>(load('ar.ovr', {}));

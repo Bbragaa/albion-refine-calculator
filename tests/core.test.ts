@@ -144,6 +144,19 @@ describe('big-batch pricing: size and trust are independent', () => {
     const c = marketOf(100, 200, 1000);
     expect(quote(c, 'T4_ORE', 'Thetford', 'buy')?.p).toBeCloseTo(100, 1);
   });
+
+  it('unit() threads qty all the way to the raw material price it quotes', () => {
+    const c = ctx(
+      { T4_ORE: { Thetford: pp(150) }, T3_METALBAR: { Thetford: pp(100) }, T4_METALBAR: { Thetford: pp(250) } },
+      { fees: { Thetford: 960 } },
+      { T4_ORE: { Thetford: { perDay: 1, avg: 300 } } },   // perDay of 1: any real batch dwarfs it
+    );
+    const r = findRecipe('ore', 4, 0)!;
+    const seed = unit(c, r, 'Thetford', 'Thetford', 'Thetford');            // no qty: size never enters the picture
+    const real = unit(c, r, 'Thetford', 'Thetford', 'Thetford', 100);       // a real batch: fully saturates against perDay=1
+    expect(seed.raw.p).toBe(150);
+    expect(real.raw.p).toBe(300);
+  });
 });
 
 describe('buy here', () => {

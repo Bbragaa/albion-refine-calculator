@@ -100,11 +100,21 @@ export function economics(ctx: Ctx, r: Recipe, refine: string, raw: Quote, low: 
   };
 }
 
-/** Per-unit economics with prices from the market (or your overrides). */
-export function unit(ctx: Ctx, r: Recipe, refine: string, buyCity: string, sellCity: string): Unit {
+/**
+ * Per-unit economics with prices from the market (or your overrides). Without `qty`, every price is
+ * quoted with no batch-size adjustment. With it, a first pass sizes the batch (RRR and focus don't
+ * depend on price), then raw/low/out are re-quoted at the batch's actual physical size.
+ */
+export function unit(ctx: Ctx, r: Recipe, refine: string, buyCity: string, sellCity: string, qty?: number): Unit {
   const fee = ctx.s.buyMode === 'order' ? 0.025 : 0;
-  return economics(ctx, r, refine,
+  const seed = economics(ctx, r, refine,
     pick(ctx, r.raw, buyCity, 'buy'), r.low ? pick(ctx, r.low, buyCity, 'buy') : null, pick(ctx, r.out, sellCity, 'sell'), fee, fee);
+  if (qty === undefined) return seed;
+  const used = batch(seed, qty).used;
+  return economics(ctx, r, refine,
+    pick(ctx, r.raw, buyCity, 'buy', used * seed.rawQ),
+    r.low ? pick(ctx, r.low, buyCity, 'buy', used * seed.lowQ) : null,
+    pick(ctx, r.out, sellCity, 'sell', qty), fee, fee);
 }
 
 export interface Batch { qty: number; fq: number; nq: number; invest: number; profit: number; used: number }

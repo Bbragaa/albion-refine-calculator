@@ -32,7 +32,7 @@ export const EN = {
   dealsNote: 'For {budget} silver and {focus} focus. Every royal city is checked for where to buy and where to sell; refining happens in each resource\'s bonus city, and hauling counts {min} min per city step.',
   noDeals: 'No profitable deal with trustworthy prices right now. Update prices or change your budget and buy/sell settings.',
   stepBuy: 'Buy {n} {item} in {city} at ~{p}', stepHaul: 'Haul to {city}: {n} trip(s), {kg} kg', stepRefine: 'Refine {n} in {city}',
-  withFocus: '(focus on the first {n})', stepSell: 'Sell at ~{p} in {city}; the market moves ~{vol} a day',
+  withFocus: '(focus on the first {n})', stepSell: 'Sell at ~{p} in {city}', dailyVolume: 'Sells ~{vol}/day in {city}',
   timeLine: '~{h} h · {ph} silver/hour', piesCounted: '{n} Pork Pies counted',
   openCalc: 'Open in calculator', showMore: 'Show all {n}', showLess: 'Show top 3',
 
@@ -97,7 +97,7 @@ export const PT: Record<Key, string> = {
   dealsNote: 'Para {budget} de silver e {focus} de foco. Testa todas as cidades reais para comprar e vender; o refino é na cidade de bônus de cada recurso, e o transporte conta {min} min por passo entre cidades.',
   noDeals: 'Nenhum negócio lucrativo com preços confiáveis agora. Atualize os preços ou mude o orçamento e o modo de compra e venda.',
   stepBuy: 'Comprar {n} {item} em {city} a ~{p}', stepHaul: 'Levar a {city}: {n} viagem(ns), {kg} kg', stepRefine: 'Refinar {n} em {city}',
-  withFocus: '(foco nas primeiras {n})', stepSell: 'Vender a ~{p} em {city}; o mercado gira ~{vol} por dia',
+  withFocus: '(foco nas primeiras {n})', stepSell: 'Vender a ~{p} em {city}', dailyVolume: 'Vende ~{vol}/dia em {city}',
   timeLine: '~{h} h · {ph} silver/hora', piesCounted: '{n} Pork Pies contadas',
   openCalc: 'Abrir na calculadora', showMore: 'Ver todos os {n}', showLess: 'Ver só o top 3',
 

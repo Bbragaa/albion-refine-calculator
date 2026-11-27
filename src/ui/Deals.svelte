@@ -33,13 +33,14 @@
       <h3>{nameOf(r.out, ui.lang)}{r.amount > 1 ? ` ← ${nameOf(r.raw, ui.lang)}` : ''}</h3>
       <div class="deal-profit {tone(d.profit)}">{money(d.profit)}</div>
       <div class="hint">{t('onInvested', { inv: money(d.invest), roi: pct(d.profit / d.invest) })}</div>
+      <div class="hint">{t('dailyVolume', { vol: money(d.u.out.perDay), city: d.u.out.city })}</div>
       <ol>
         <li>{t('stepBuy', { n: money(d.h.nRaw), item: nameOf(r.raw, ui.lang), city: d.u.raw.city, p: money(d.u.raw.p) })}</li>
         {#if r.low && d.u.low}<li>{t('stepBuy', { n: money(d.h.nLow), item: nameOf(r.low, ui.lang), city: d.u.low.city, p: money(d.u.low.p) })}</li>{/if}
         {#if d.h.buyFar}<li>{t('stepHaul', { city: d.u.refine, n: d.h.tIn, kg: money(d.h.inKg) })} <span class="hop" class:far={d.h.sIn > 1}>{hop(d.h.sIn)}</span></li>{/if}
         <li>{t('stepRefine', { n: money(d.b.qty), city: d.u.refine })}{d.b.fq ? ' ' + t('withFocus', { n: money(d.b.fq) }) : ''}</li>
         {#if d.h.sellFar}<li>{t('stepHaul', { city: d.u.out.city, n: d.h.tOut, kg: money(d.h.outKg) })} <span class="hop" class:far={d.h.sOut > 1}>{hop(d.h.sOut)}</span></li>{/if}
-        <li>{t('stepSell', { p: money(d.u.out.p), city: d.u.out.city, vol: money(d.u.out.perDay) })}</li>
+        <li>{t('stepSell', { p: money(d.u.out.p), city: d.u.out.city })}</li>
       </ol>
       <p class="hint">{t('timeLine', { h: one(OVERHEAD_H + d.h.hours), ph: money(d.perHour) })}{d.h.pies ? ' · ' + t('piesCounted', { n: d.h.pies }) : ''}{d.h.tpCost ? ' · ' + t('tpBackCost', { n: d.h.tIn + d.h.tOut }) : ''}</p>
       <button type="button" class="btn ghost" onclick={() => openInCalculator(d.u, d.b.qty)}>{t('openCalc')}</button>

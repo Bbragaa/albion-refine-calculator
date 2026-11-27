@@ -119,6 +119,8 @@
   <ul class="shop">
     <li>{t('buyLine', { n: money(h.nRaw), item: nameOf(r.raw, ui.lang), city: u.raw.city })}</li>
     {#if r.low && u.low}<li>{t('buyLine', { n: money(h.nLow), item: nameOf(r.low, ui.lang), city: u.low.city })}</li>{/if}
+    <li>{t('stepRefine', { n: money(qty), city: refineCity })}</li>
+    <li>{t('sellLine', { n: money(qty), item: nameOf(r.out, ui.lang), city: u.out.city })}</li>
     <li class="muted">{t('roundsLine', { n: rounds(b), out: nameOf(r.out, ui.lang), q: money(qty) })}</li>
   </ul>
   {#if settings.focus && b.nq > 0}<p class="warn">{t('focusShort', { f: money(b.fq), n: money(b.nq), rrr: pct(u.rrrN) })}</p>{/if}

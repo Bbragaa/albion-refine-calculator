@@ -31,6 +31,6 @@ export const DEFAULT_SETTINGS: Settings = {
   buyMode: 'direct', sellMode: 'order', basis: 'live',
   fees: Object.fromEntries(RING.map(c => [c, DEFAULT_FEE])),
   budget: 1_000_000, minMargin: 15,
-  maxLoad: 0, gearKg: 150, pie: true, pieCost: 4100, over: false, stepMin: 15,
+  maxLoad: 0, gearKg: 0, pie: true, pieCost: 4100, over: false, stepMin: 15,
   backpacks: { ore: 0, wood: 0, fiber: 0, hide: 0, rock: 0 },
 };

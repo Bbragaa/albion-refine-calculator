@@ -1,6 +1,6 @@
 <script lang="ts">
   import { BONUS_CITY, CITIES, RES_KEYS, nameOf, recipesOf, tierLabel, type Recipe, type ResKey } from '../core/game.ts';
-  import { BEST, batch, breakEven, haul, rounds, unit, type Quote } from '../core/calc.ts';
+  import { BEST, batch, breakEven, haul, haulWith, rounds, unit, type Quote } from '../core/calc.ts';
   import { calc, ctx, overrides, settings, t, ui } from '../lib/state.svelte.ts';
   import { age, money, one, pct, signed, tone } from '../lib/format.ts';
   import Seg from './Seg.svelte';
@@ -15,6 +15,10 @@
   const h = $derived(haul(ctx(), u, b));
   const profit = $derived(b.profit - h.pieCost);
   const invest = $derived(b.invest + h.pieCost);
+  // is it worth loading past 100%? compare both ways regardless of the current setting
+  const hNormal = $derived(haulWith(ctx(), u, b, false));
+  const hOver = $derived(haulWith(ctx(), u, b, true));
+  const perHour = (hh: typeof h) => (hh.hours > 0 ? `${money((b.profit - hh.pieCost) / hh.hours)}/h` : '—');
   // stacked refining: what the lower-tier input costs if you refine it yourself here
   const lowerRecipe = $derived(r.low ? recipes.find(x => x.out === r.low) : undefined);
   const make = $derived(lowerRecipe ? unit(ctx(), lowerRecipe, refineCity, city(calc.buy), city(calc.sell)) : null);
@@ -147,6 +151,10 @@
       {#if h.cap > 0}<dt>{t('oneTrip')}</dt><dd>{money(Math.floor(h.sets * u.rawQ))} + {money(Math.floor(h.sets * u.lowQ))}</dd>
       {:else if h.buyFar || h.sellFar}<dt class="stale">{t('setMaxLoad')}</dt><dd></dd>{/if}
       <dt>{t('stacks')}</dt><dd>{Math.ceil(h.nRaw / 999) + Math.ceil(h.nLow / 999)} / {Math.ceil(qty / 999)}</dd>
+      {#if h.cap > 0 && (h.tIn > 0 || h.tOut > 0)}
+        <dt>{t('loadNormal')}</dt><dd>{#if !settings.over}<b>{perHour(hNormal)}</b>{:else}{perHour(hNormal)}{/if}</dd>
+        <dt>{t('loadOver')}</dt><dd>{#if settings.over}<b>{perHour(hOver)}</b>{:else}{perHour(hOver)}{/if}</dd>
+      {/if}
     </dl>
   </div>
 </details>

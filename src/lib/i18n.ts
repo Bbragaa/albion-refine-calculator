@@ -25,6 +25,7 @@ export const EN = {
   focusUsed: 'Focus used', none: 'None', silverPerFocus: 'Extra silver per focus point',
   materialsWeigh: 'Materials weigh', backpackOn: 'backpack −30% on raw', outputWeighs: 'Output weighs', oneTrip: 'One trip fits (raw + lower tier)',
   stacks: 'Stacks: materials / output', sameCity: 'same city', offRing: 'off the safe ring', setMaxLoad: 'Set your max load in Settings to count trips.',
+  loadNormal: 'Normal load (100%)', loadOver: 'Overloaded (130%, 80% speed)',
   trips: '{n} trip(s), {hop}, {min} min each way', nextDoor: 'next door', farSide: 'far side',
 
   rankBy: 'Rank by', totalProfit: 'Total profit', perHour: 'Silver per hour',
@@ -88,6 +89,7 @@ export const PT: Record<Key, string> = {
   focusUsed: 'Foco usado', none: 'Nenhum', silverPerFocus: 'Silver a mais por ponto de foco',
   materialsWeigh: 'Materiais pesam', backpackOn: 'mochila −30% no bruto', outputWeighs: 'Produção pesa', oneTrip: 'Uma viagem leva (bruto + tier anterior)',
   stacks: 'Stacks: materiais / produção', sameCity: 'mesma cidade', offRing: 'fora do anel seguro', setMaxLoad: 'Coloque sua carga máxima na Configuração para contar as viagens.',
+  loadNormal: 'Carga normal (100%)', loadOver: 'Overloaded (130%, 80% da velocidade)',
   trips: '{n} viagem(ns), {hop}, {min} min cada ida', nextDoor: 'vizinha', farSide: 'do outro lado',
 
   rankBy: 'Ordenar por', totalProfit: 'Lucro total', perHour: 'Silver por hora',

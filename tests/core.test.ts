@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { findRecipe, steps } from '../src/core/game.ts';
 import { batch, breakEven, haul, haulWith, quote, unit, type Ctx } from '../src/core/calc.ts';
-import { buyHere } from '../src/core/deals.ts';
+import { bestDeals, buyHere } from '../src/core/deals.ts';
 import { emptyMarket, type Market, type PricePoint } from '../src/core/market.ts';
 import { DEFAULT_SETTINGS, type Settings } from '../src/core/settings.ts';
 
@@ -156,6 +156,23 @@ describe('big-batch pricing: size and trust are independent', () => {
     const real = unit(c, r, 'Thetford', 'Thetford', 'Thetford', 100);       // a real batch: fully saturates against perDay=1
     expect(seed.raw.p).toBe(150);
     expect(real.raw.p).toBe(300);
+  });
+});
+
+describe('best deals re-quotes at the real batch size', () => {
+  it('does not let the seed price used to size the batch leak into the final deal', () => {
+    const c = ctx(
+      { T4_ORE: { Thetford: pp(50) }, T3_METALBAR: { Thetford: pp(100) }, T4_METALBAR: { Thetford: pp(1000) } },
+      { budget: 1_000_000, basis: 'live' },
+      {
+        T4_ORE: { Thetford: { perDay: 1, avg: 300 } },         // perDay of 1: any real batch saturates to the average
+        T3_METALBAR: { Thetford: { perDay: 100000, avg: 100 } },
+        T4_METALBAR: { Thetford: { perDay: 100000, avg: 1000 } },
+      },
+    );
+    const [deal] = bestDeals(c, 'profit', 1);
+    expect(deal).toBeDefined();
+    expect(deal.u.raw.p).toBe(300);   // not 50: the seed only sized the batch, the final quote re-priced it
   });
 });
 

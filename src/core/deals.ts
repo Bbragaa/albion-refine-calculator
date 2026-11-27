@@ -16,11 +16,13 @@ export function bestDeals(ctx: Ctx, sortBy: 'profit' | 'hour', limit = 3): Deal[
   for (const r of RECIPES) {
     let top: Deal | null = null;
     for (const bc of RING) for (const sc of RING) {
-      const u = unit(ctx, r, BONUS_CITY[r.res], bc, sc);
-      if (u.missing || u.costN <= 0 || ![u.raw, u.low, u.out].every(q => !q || trustworthy(q))) continue;
+      const seed = unit(ctx, r, BONUS_CITY[r.res], bc, sc);   // worst case, just to size the batch
+      if (seed.missing || seed.costN <= 0) continue;
       // ponytail: stop at one day of market volume; the API has no order book depth to do better
-      const qty = Math.min(affordable(u, ctx.s.budget), u.out.perDay);
+      const qty = Math.min(affordable(seed, ctx.s.budget), seed.out.perDay);
       if (qty <= 0) continue;
+      const u = unit(ctx, r, BONUS_CITY[r.res], bc, sc, qty);   // re-quote at the real batch size
+      if (u.missing || u.costN <= 0 || ![u.raw, u.low, u.out].every(q => !q || trustworthy(q))) continue;
       const b = batch(u, qty), h = haul(ctx, u, b);
       if (isNaN(h.hours)) continue;   // route leaves the safe ring
       const profit = b.profit - h.pieCost - h.tpCost;

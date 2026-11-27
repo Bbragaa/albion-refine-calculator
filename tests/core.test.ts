@@ -195,4 +195,15 @@ describe('buy here', () => {
   it('skips it when the queue is already above the margin limit', () => {
     expect(buyHere(market(98), 'Martlock').some(i => i.u.r.out === 'T3_CLOTH')).toBe(false);
   });
+  it('re-quotes the sell price once the batch is sized, for a thin output market', () => {
+    const thinOut = ctx(
+      { T3_FIBER: { Martlock: pp(110, 70) }, T2_CLOTH: { Martlock: pp(13, 12) }, T3_CLOTH: { Lymhurst: pp(160) } },
+      { maxLoad: 4041, minMargin: 15, pie: false },   // a 10-unit batch wouldn't cover a Pork Pie; not what this test is about
+      { T3_FIBER: { Martlock: vol(100000, 105) }, T2_CLOTH: { Martlock: vol(200000, 12) }, T3_CLOTH: { Lymhurst: vol(10, 200) } },
+    );
+    const [idea] = buyHere(thinOut, 'Martlock');
+    expect(idea.u.r.out).toBe('T3_CLOTH');
+    expect(idea.b.qty).toBe(10);     // capped by the thin 10/day output market
+    expect(idea.u.out.p).toBe(200);  // not 160: that qty is a full day of this market, so it saturates to the average
+  });
 });

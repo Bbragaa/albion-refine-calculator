@@ -83,12 +83,18 @@ export function buyHere(ctx: Ctx, here: string, limit = 10): BuyIdea[] {
       let qty = Math.min(affordable(u, s.budget), Math.floor(vol.perDay / (u.rawQ * keep)), out.perDay);
       if (here !== refine && cap > 0) qty = Math.min(qty, Math.floor(cap / loadPerUnit));
       if (qty <= 0) continue;
-      const b = batch(u, qty), h = haul(ctx, u, b);
+      // re-quote low/out at the real physical size now that qty is known — the buy order price itself
+      // (rawAt(order)) is one you set yourself, never read from the market, so it's never re-quoted
+      const used = batch(u, qty).used;
+      const finalLow = r.low ? (quote(ctx, r.low, low!.city, 'buy', used * u.lowQ) ?? low) : null;
+      const finalOut = quote(ctx, r.out, out.city, 'sell', qty) ?? out;
+      const finalU = economics(ctx, r, refine, rawAt(order), finalLow, finalOut, 0.025, lowFee);
+      const b = batch(finalU, qty), h = haul(ctx, finalU, b);
       if (isNaN(h.hours)) continue;
       const profit = b.profit - h.pieCost - h.tpCost;
       if (profit <= 0) continue;
       const idea: BuyIdea = {
-        u, b, h, order, maxPrice, fillHours: (h.nRaw / vol.perDay) * 24,
+        u: finalU, b, h, order, maxPrice, fillHours: (h.nRaw / vol.perDay) * 24,
         profit, invest: b.invest + h.pieCost + h.tpCost, perTrip: profit / Math.max(1, h.trips),
       };
       if (!best || idea.perTrip > best.perTrip) best = idea;

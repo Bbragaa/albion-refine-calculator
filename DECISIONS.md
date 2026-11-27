@@ -1,0 +1,120 @@
+# Decisions
+
+A running log of the non-obvious design decisions in this project and why they were
+made — not a changelog of what changed, but of why. Newest first.
+
+## 2026-11-27 — City specializations confirmed in-game, not just from guides
+
+**Decision:** `BONUS_CITY` (`src/core/game.ts`) maps Ore→Thetford, Wood→Fort Sterling,
+Fiber→Lymhurst, Hide→Martlock, Rock→Bridgewatch, each at +40%.
+
+**Why:** third-party guides disagreed with each other on two of these pairs
+(Fort Sterling/Thetford and Martlock/Bridgewatch swapped). Checked directly against
+the city panels in-game, which show the same +40% figure for each resource's
+specialized city. Lymhurst/Fiber is the one pair never checked directly in-game
+(no conflicting source for it either); treat it as the most likely of the five if it
+ever needs re-confirming.
+
+## 2026-11-27 — Price falls back to the 7-day average when there's no live order
+
+**Decision:** `quote()` (`src/core/calc.ts`) returns the 7-day average, flagged
+`avgFallback: true`, instead of `missing: true`, whenever the live order for that
+side is 0.
+
+**Why:** buy orders specifically are very often simply absent from the market
+snapshot (far more often than sell orders), which made the calculator demand a
+manual price constantly even though it had already fetched a perfectly usable
+average for display. The fallback uses data already being fetched, not a new source.
+
+## 2026-11-27 — Refine city gets a "Best" option, same as buy/sell
+
+**Decision:** the refine-city dropdown in the calculator gained a `Best (bonus city)`
+option, resolving to `BONUS_CITY[res]`; it's now the default for a newly picked
+resource.
+
+**Why:** buy and sell already had a "best" shortcut; refine didn't, so the dropdown
+only ever showed whichever city was last picked and gave no indication that a better
+one existed for that resource.
+
+## 2026-11-27 — Gear weight already used defaults to 0
+
+**Decision:** `DEFAULT_SETTINGS.gearKg` (`src/core/settings.ts`) is `0`, not `150`.
+
+**Why:** a fresh install assumed 150kg of worn gear eating into every trip's capacity
+before anyone had opened Settings. Empty inventory is the more sensible default;
+anyone who actually hauls with gear worn can still set it.
+
+## 2026-11-27 — Overload's 80% speed penalty, actually implemented
+
+**Decision:** `haul()` (`src/core/calc.ts`) applies a 1.25× time multiplier to the
+loaded leg when `settings.over` is on, via `loadedStepMin`.
+
+**Why:** the `over` setting's own comment already said "130% load (80% speed)," but
+`capacity()` only ever added the 30% capacity — no time cost was ever applied
+anywhere. That made overloading look strictly free, which it was never supposed to
+be. `haulWith()` was added so the UI can run the same haul both ways and compare.
+
+## 2026-11-27 — Normal-vs-overload comparison is informational only
+
+**Decision:** the silver/hour comparison shown in the calculator's math panel does
+not change how Best Deals or Buy Here rank results — those still use the single
+current `settings.over` value, same as every other setting.
+
+**Why:** computing every ranked item under both load strategies and picking
+whichever wins per item would make the ranking inconsistent — two items could end up
+compared under different, silently-chosen assumptions. The comparison is for the
+person to read and decide; the setting stays the single source of truth for ranking.
+
+## 2026-11-27 — Travel Planner is a flat per-trip cost, not a distance formula
+
+**Decision:** `settings.tpBack`/`tpCost` (`src/core/settings.ts`) model teleporting
+back empty after a loaded leg as a flat silver cost per trip, with no real-time cost.
+No distance- or weight-based formula is used.
+
+**Why:** no official formula for Travel Planner cost exists; the only credible
+numbers found were from an unaffiliated third-party calculator, unverified against
+the game itself. Using the empirically observed average cost for an empty inventory
+(mount + bags + boots only) is simpler and no less accurate than reverse-engineering
+an unconfirmed formula.
+
+## 2026-11-27 — CLAUDE.md is local-only, never committed
+
+**Decision:** `CLAUDE.md` is listed in `.gitignore` and was removed from the entire
+git history (not just going forward).
+
+**Why:** it configures how an AI assistant behaves in this repository; it has no
+reason to be part of the project's own public history. Project rules for a
+contributor's own tools stay with that contributor, not in the shared repo.
+
+## 2026-11-27 — Best deals shows daily sales volume as its own field
+
+**Decision:** each Best deals card shows `Sells ~{vol}/day in {city}` as a dedicated
+line, not folded into the sell step's sentence.
+
+**Why:** the suggested quantity is already capped to one day of trading volume
+internally, but that number was easy to miss, buried at the end of a sentence at the
+bottom of the card. Seeing it plainly, next to the profit, is what makes a deal
+trustworthy at a glance instead of something taken on faith. This does not filter or
+exclude anything — a thin-volume deal still shows, now with the number that lets you
+judge it yourself.
+
+## 2026-11-27 — Calculator's own summary names the refine and sell cities
+
+**Decision:** the calculator's result card lists `Refine {n} in {city}` and
+`Sell {n} {item} in {city}`, alongside the existing buy lines.
+
+**Why:** buy lines always named a city; refine and sell never did anywhere in that
+card. Picking "Best" for either dropdown left no visible sign of which city it had
+actually resolved to, which looked like the dropdown wasn't doing anything when
+changed.
+
+## 2026-11-27 — Untrustworthy prices are flagged in the calculator too
+
+**Decision:** the calculator's price rows show "no sales history to back this up"
+when `trustworthy()` (`src/core/calc.ts`) returns false for that price, mirroring
+the filter Best deals and Buy here already applied.
+
+**Why:** `trustworthy()` already existed and already screened these prices out of
+the two ranked tabs, but the calculator — where a price is picked by hand — showed
+any live order at face value, with no way to tell a thin, unconfirmed price apart
+from a real one.

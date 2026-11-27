@@ -3,6 +3,18 @@
 A running log of the non-obvious design decisions in this project and why they were
 made — not a changelog of what changed, but of why. Newest first.
 
+## 2026-11-27 — Best deals' big number follows the active sort
+
+**Decision:** the large, colored number on each Best deals card shows total profit
+when sorted by profit, and silver/hour when sorted by hour — with a small label
+above it saying which. It previously always showed total profit regardless of the
+sort.
+
+**Why:** the ranking was correct (verified against the sort function directly), but
+always showing profit large while silver/hour decided the order meant that, sorted
+by hour, the big numbers from card to card weren't themselves in order — a different,
+unlabeled metric was. That reads as a broken sort even though it isn't one.
+
 ## 2026-11-27 — Price trust and batch size are independent, not one toggle
 
 **Decision:** in `quote()` (`src/core/calc.ts`), a big batch always blends its price

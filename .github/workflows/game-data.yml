@@ -1,0 +1,29 @@
+name: Game data
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'   # Mondays: pick up recipe, value or name changes from game patches
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run data
+      - run: npm test
+      - uses: peter-evans/create-pull-request@v7
+        with:
+          branch: bot/game-data
+          commit-message: Update game data from ao-bin-dumps
+          title: Update game data from ao-bin-dumps
+          body: Regenerated `src/data/items.json` with `npm run data`. The math tests passed with the new data.

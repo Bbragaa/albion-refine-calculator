@@ -1,6 +1,6 @@
 // The refining math. Pure functions: market + settings + your typed prices in, numbers out.
 import { BONUS_CITY, RING, steps, weightOf, type Recipe } from './game.ts';
-import type { Market } from './market.ts';
+import type { Market, VolumePoint } from './market.ts';
 import { DEFAULT_FEE, type Settings } from './settings.ts';
 
 export type Side = 'buy' | 'sell';
@@ -15,6 +15,17 @@ export interface Quote {
   manual?: boolean; missing?: boolean;
   avgFallback?: boolean;        // no live order to read right now; p is the 7-day average instead
   trusted?: boolean;            // the price as read, before any batch-size adjustment, looks like the real market
+}
+
+/**
+ * Does a live price look like this market's own history? Within 3 robust standard deviations of the 28-day
+ * median (1.4826 × MAD estimates a standard deviation), never tighter than ±10%. Without 28-day stats
+ * (prices cached by an older version), within ±30% of the 7-day average.
+ */
+export function inLine(p: number, v?: VolumePoint): boolean {
+  if (!v) return false;
+  if (v.median) return Math.abs(p - v.median) <= Math.max(3 * 1.4826 * (v.mad ?? 0), 0.1 * v.median);
+  return v.avg > 0 && Math.abs(p / v.avg - 1) <= 0.3;
 }
 
 export const BEST = 'best';
@@ -35,10 +46,10 @@ export function quote(ctx: Ctx, id: string, city: string, side: Side, qty?: numb
   const raw = d ? (fromSellOrders ? d.sell : d.buy) : 0;
   const rawTs = d ? (fromSellOrders ? d.sellTs : d.buyTs) : null;
   if (raw > 0) {
-    // "safe" never anchors on a single order that's far from its own 7-day average, no matter the batch
+    // "safe" never anchors on a single order that's out of line with the item's history, no matter the batch
     // size — that's a property of the one price, not of how much you're trading
-    const rawTrustworthy = base.avg > 0 && Math.abs(raw / base.avg - 1) <= 0.3;
-    const anchor = ctx.s.basis === 'safe' && !rawTrustworthy ? base.avg : raw;
+    const rawTrustworthy = inLine(raw, v);
+    const anchor = ctx.s.basis === 'safe' && !rawTrustworthy ? (v?.median || base.avg) : raw;
     // a big batch always blends toward the 7-day average as it works through the book, in both modes —
     // a more realistic execution price, not a safety preference
     const ratio = qty !== undefined && base.perDay > 0 ? Math.min(qty / base.perDay, 1) : 0;

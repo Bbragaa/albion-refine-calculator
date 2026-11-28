@@ -3,6 +3,19 @@
 A running log of the non-obvious design decisions in this project and why they were
 made — not a changelog of what changed, but of why. Newest first.
 
+## 2026-11-28 — Outliers are judged against each item's own history
+
+**Decision:** `inLine()` (`src/core/calc.ts`) trusts a live price when it is within 3 robust standard
+deviations (1.4826 × MAD) of the item's 28-day median price there, never tighter than ±10%. Without the
+28-day stats (an older cached snapshot) it keeps the previous ±30%-of-7-day-average rule. With the Safe basis,
+an untrusted price is replaced by the median rather than the mean.
+
+**Why:** a fixed ±30% band is too loose for stable items and too tight for volatile ones. On the Americas
+snapshot the median item moves about 6% a day, but a tenth of them move 18% or more; the typical MAD is 3% of
+the price. The adaptive band accepted 80.7% of live asks versus 79.4% for the old rule, so it is about as
+strict overall, but it is strict where prices are normally calm, which is exactly where a lone odd order
+stands out. The median is also what Safe should fall back to: one odd day can't move it.
+
 ## 2026-11-28 — 28 days of history, summarized with robust statistics
 
 **Decision:** the history request covers 28 days. `mergeHistory()` (`src/core/market.ts`) sums each day

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { findRecipe, steps } from '../src/core/game.ts';
-import { batch, breakEven, haul, haulWith, quote, trustworthy, unit, type Ctx } from '../src/core/calc.ts';
+import { batch, breakEven, haul, haulWith, inLine, quote, trustworthy, unit, type Ctx } from '../src/core/calc.ts';
 import { bestDeals, buyHere } from '../src/core/deals.ts';
 import { emptyMarket, mergeHistory, type Market, type PricePoint } from '../src/core/market.ts';
 import { DEFAULT_SETTINGS, type Settings } from '../src/core/settings.ts';
@@ -244,5 +244,21 @@ describe('market history', () => {
     expect(v.median).toBe(100);
     expect(v.mad).toBe(0);
     expect(v.sigma).toBeGreaterThan(0.5);
+  });
+});
+
+describe('outlier test adapts to each market', () => {
+  const vp = (median: number, mad: number) => ({ perDay: 1000, avg: median, days: 7, median, mad, sigma: 0.05 });
+  it('flags 15% off on a stable market but not on a volatile one', () => {
+    expect(inLine(115, vp(100, 1))).toBe(false);    // band: max(3 × 1.4826 × 1, 10) = 10
+    expect(inLine(115, vp(100, 5))).toBe(true);     // band: 3 × 1.4826 × 5 = 22.2
+  });
+  it('never gets tighter than ±10% of the median', () => {
+    expect(inLine(109, vp(100, 0))).toBe(true);
+    expect(inLine(111, vp(100, 0))).toBe(false);
+  });
+  it('falls back to ±30% of the 7-day average without 28-day stats', () => {
+    expect(inLine(125, { perDay: 10, avg: 100 })).toBe(true);
+    expect(inLine(135, { perDay: 10, avg: 100 })).toBe(false);
   });
 });

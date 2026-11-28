@@ -10,7 +10,7 @@
   const city = (opt: string) => (opt === '=' ? refineCity : opt);
   const refineCity = $derived(calc.refine === BEST ? BONUS_CITY[calc.res] : calc.refine);
   const qty = $derived(Math.max(0, Math.floor(calc.qty || 0)));
-  const u = $derived(unit(ctx(), r, refineCity, city(calc.buy), city(calc.sell), qty));
+  const u = $derived(unit(ctx(), r, refineCity, city(calc.buy), city(calc.sell)));
   const b = $derived(batch(u, qty));
   const h = $derived(haul(ctx(), u, b));
   const profit = $derived(b.profit - h.pieCost - h.tpCost);
@@ -21,7 +21,7 @@
   const perHour = (hh: typeof h) => (hh.hours > 0 ? `${money((b.profit - hh.pieCost - hh.tpCost) / hh.hours)}/h` : '—');
   // stacked refining: what the lower-tier input costs if you refine it yourself here
   const lowerRecipe = $derived(r.low ? recipes.find(x => x.out === r.low) : undefined);
-  const make = $derived(lowerRecipe ? unit(ctx(), lowerRecipe, refineCity, city(calc.buy), city(calc.sell), b.used * u.lowQ) : null);
+  const make = $derived(lowerRecipe ? unit(ctx(), lowerRecipe, refineCity, city(calc.buy), city(calc.sell)) : null);
   const canMake = $derived(!!make && !make.raw.missing && !make.low?.missing && !!u.low && !u.low.missing);
 
   const outName = (x: Recipe) => x.amount > 1 ? `${nameOf(x.out, ui.lang)} ← ${nameOf(x.raw, ui.lang)}` : nameOf(x.out, ui.lang);

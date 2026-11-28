@@ -120,7 +120,6 @@ type View = ReturnType<typeof view>;
     assert.equal(v.mad, Math.round(me.mad * 10) / 10, s.key);
     assert.equal(v.avg, Math.round(me.mean7) || 0, s.key);
     assert.equal(v.perDay, Math.round(me.perDay), s.key);
-    assert.ok(Math.abs((v.sigma ?? 0) - (me.sd || 0)) < 1e-4, s.key);
   }
 }
 

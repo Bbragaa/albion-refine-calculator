@@ -30,13 +30,10 @@ export function timing(ctx: Ctx, u: Unit, b: Batch, h: Haul, invest: number, pro
 /** Most units your share of a market trades within the days you're willing to wait. */
 export const sellable = (ctx: Ctx, perDay: number) => Math.floor(Math.max(ctx.s.share, 1) / 100 * perDay * Math.max(ctx.s.maxDays, 0));
 
-/** Batch sizes tried per route, as fractions of the most you could sell: profit under impact is a smooth hill. */
-const SIZES = [1, 0.7, 0.5, 0.35, 0.25, 0.17, 0.12, 0.08, 0.05];
-
 /**
- * The batch `at(qty)` builds, shrunk until it costs no more than your budget. affordable() sizes with prices before
- * the batch moves them and without Pork Pies or Travel Planners, so the real batch can cost more than you have;
- * a smaller batch is only cheaper per unit, so shrinking in proportion fits within a step or two.
+ * The batch `at(qty)` builds, shrunk until it costs no more than your budget. affordable() leaves out Pork Pies and
+ * Travel Planners, so the real batch can cost a bit more than you have; shrinking in proportion fits it in a step
+ * or two (those costs only fall with fewer trips).
  */
 export function withinBudget<T extends { invest: number }>(budget: number, qty: number, at: (qty: number) => T | null): T | null {
   for (let i = 0; i < 5 && qty > 0; i++) {
@@ -57,30 +54,20 @@ export function bestDeals(ctx: Ctx, sortBy: DealSort, limit = 3): Deal[] {
   for (const r of RECIPES) {
     let top: Deal | null = null;
     for (const bc of RING) for (const sc of RING) {
-      const seed = unit(ctx, r, BONUS_CITY[r.res], bc, sc);   // prices before sizing, just to size the batch
-      if (seed.missing || seed.costN <= 0 || ![seed.raw, seed.low, seed.out].every(q => !q || trustworthy(q))) continue;
+      const u = unit(ctx, r, BONUS_CITY[r.res], bc, sc);
+      if (u.missing || u.costN <= 0 || ![u.raw, u.low, u.out].every(q => !q || trustworthy(q))) continue;
       // you need buyers on most days to sell, and sellers on most days if you wait for buy orders to fill
       const waitsOnFills = ctx.s.buyMode === 'order';
-      if (!steady(seed.out) || (waitsOnFills && ![seed.raw, seed.low].every(q => !q || steady(q)))) continue;
-      // no bigger than what your share of the market sells in the days you'll wait
-      const qmax = Math.min(affordable(seed, ctx.s.budget), sellable(ctx, seed.out.perDay));
-      if (qmax <= 0) continue;
-      // impact makes profit peak before qmax: keep the size that earns the most in total (ranking by return per
-      // day here would always pick tiny batches); the sort only decides the order between recipes
-      const at = (qty: number): Deal | null => {
-        const u = unit(ctx, r, BONUS_CITY[r.res], bc, sc, qty);   // re-quote at this batch size
-        if (u.missing || u.costN <= 0) return null;
+      if (!steady(u.out) || (waitsOnFills && ![u.raw, u.low].every(q => !q || steady(q)))) continue;
+      // as big as your budget allows, but no bigger than what your share of the market sells in the days you'll wait
+      const qmax = Math.min(affordable(u, ctx.s.budget), sellable(ctx, u.out.perDay));
+      const route = withinBudget(ctx.s.budget, qmax, (qty): Deal | null => {
         const b = batch(u, qty), h = haul(ctx, u, b);
         if (isNaN(h.hours)) return null;   // route leaves the safe ring
         const profit = b.profit - h.pieCost - h.tpCost, invest = b.invest + h.pieCost + h.tpCost;
         return { u, b, h, profit, invest, perHour: profit / (OVERHEAD_H + h.hours), time: timing(ctx, u, b, h, invest, profit) };
-      };
-      let route: Deal | null = null;
-      for (const qty of new Set(SIZES.map(f => Math.max(1, Math.floor(qmax * f))))) {
-        const d = withinBudget(ctx.s.budget, qty, at);
-        if (d && d.profit > 0 && (!route || d.profit > route.profit)) route = d;
-      }
-      if (route && (!top || score(route) > score(top))) top = route;
+      });
+      if (route && route.profit > 0 && (!top || score(route) > score(top))) top = route;
     }
     if (top) deals.push(top);
   }
@@ -97,8 +84,8 @@ export interface BuyIdea {
 
 /**
  * What to buy (with buy orders) in the city you're in: raw material here, lower tier here or in the refining city,
- * refine in the bonus city, sell wherever pays best on the safe ring. Sized to one load home, a day of fills here,
- * and a day of sales at the destination. Ranked by profit per trip.
+ * refine in the bonus city, sell wherever pays best on the safe ring. Sized to your budget, one load home, and what
+ * your share of the market fills here and sells at the destination in the days you wait. Ranked by profit per trip.
  */
 export function buyHere(ctx: Ctx, here: string, limit = 10): BuyIdea[] {
   const s = ctx.s, lowFee = s.buyMode === 'order' ? 0.025 : 0, cap = capacity(s);
@@ -134,22 +121,15 @@ export function buyHere(ctx: Ctx, here: string, limit = 10): BuyIdea[] {
       const loadPerUnit = keep * (u.rawQ * rawKg + (r.low && low?.city === here ? u.lowQ * weightOf(r.low) : 0));
       let qty = Math.min(affordable(u, s.budget), Math.floor(sellable(ctx, vol.perDay) / (u.rawQ * keep)), sellable(ctx, out.perDay));
       if (here !== refine && cap > 0) qty = Math.min(qty, Math.floor(cap / loadPerUnit));
-      // re-quote low/out at the real physical size now that qty is known — the buy order price itself
-      // (rawAt(order)) is one you set yourself, never read from the market, so it's never re-quoted
-      const at = (qty: number): BuyIdea | null => {
-        const used = batch(u, qty).used;
-        const finalLow = r.low ? (quote(ctx, r.low, low!.city, 'buy', used * u.lowQ) ?? low) : null;
-        const finalOut = quote(ctx, r.out, out.city, 'sell', qty) ?? out;
-        const finalU = economics(ctx, r, refine, rawAt(order), finalLow, finalOut, 0.025, lowFee);
-        const b = batch(finalU, qty), h = haul(ctx, finalU, b);
+      const idea = withinBudget(s.budget, qty, (qty): BuyIdea | null => {
+        const b = batch(u, qty), h = haul(ctx, u, b);
         if (isNaN(h.hours)) return null;
         const profit = b.profit - h.pieCost - h.tpCost, invest = b.invest + h.pieCost + h.tpCost;
         return {
-          u: finalU, b, h, order, maxPrice, fillHours: (h.nRaw / (Math.max(s.share, 1) / 100 * vol.perDay)) * 24,
-          profit, invest, perTrip: profit / Math.max(1, h.trips), time: timing(ctx, finalU, b, h, invest, profit),
+          u, b, h, order, maxPrice, fillHours: (h.nRaw / (Math.max(s.share, 1) / 100 * vol.perDay)) * 24,
+          profit, invest, perTrip: profit / Math.max(1, h.trips), time: timing(ctx, u, b, h, invest, profit),
         };
-      };
-      const idea = withinBudget(s.budget, qty, at);
+      });
       if (idea && idea.profit > 0 && (!best || idea.perTrip > best.perTrip)) best = idea;
     }
     if (best) ideas.push(best);

@@ -3,6 +3,21 @@
 A running log of the non-obvious design decisions in this project and why they were
 made — not a changelog of what changed, but of why. Newest first.
 
+## 2026-11-28 — No price impact model: batches are capped by your share of the market instead
+
+**Decision:** removed the square-root impact (`marketImpact()`), the volatility it used (`sigma` in
+`mergeHistory()`), the qty argument that threaded batch size into `quote()`, `pick()` and `unit()`, and Best
+deals' search over batch sizes. A batch is priced at the live order whatever its size, and sized to
+min(budget, share × daily volume × days you wait), then shrunk if Pork Pies and Travel Planners push it over
+the budget.
+
+**Why:** the backtest (docs/STUDY.md §4) found no sign of impact in daily data (ρ = 0.02 between a day's volume
+and its price move), while at the batch cap the model took a 4.1% median haircut per side, more than the
+anchor's own error. Its volatility input was the stdev of daily log changes, which one odd day inflated 3× or
+more in 11% of observations; that is what made a Pine Planks buy 25% dearer. The volume cap already keeps
+batches under half the real market 96.5% of the time. Without impact, profit grows with size, so the size
+search had nothing left to find, and the calculator and Best deals price the same quantity the same way.
+
 ## 2026-11-28 — Prices are judged and capped against the 7-day average, not the 28-day median
 
 **Decision:** `inLine()` centres its band on the 7-day average (the width still comes from the 28-day MAD,

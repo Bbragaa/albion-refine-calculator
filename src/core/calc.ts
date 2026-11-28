@@ -16,18 +16,19 @@ export interface Quote {
   manual?: boolean; missing?: boolean;
   avgFallback?: boolean;        // no live order to read right now; p is the 7-day average instead
   trusted?: boolean;            // the price as read, before any batch-size adjustment, looks like the real market
-  capped?: boolean;             // a sell order priced above where the item trades; p starts from the 28-day median or the top buy order
+  capped?: boolean;             // a sell order priced above where the item trades; p starts from the 7-day average or the top buy order
 }
 
 /**
- * Does a live price look like this market's own history? Within 3 robust standard deviations of the 28-day
- * median (1.4826 × MAD estimates a standard deviation), never tighter than ±10%. Without 28-day stats
- * (prices cached by an older version), within ±30% of the 7-day average.
+ * Does a live price look like this market's own history? Within 3 robust standard deviations (1.4826 × the
+ * 28-day MAD) of the 7-day average, never tighter than ±10%; ±30% for prices cached without a MAD. Centred on
+ * the 7-day average, not the 28-day median: the median lags a market that has moved and flagged one real price
+ * in five after a ±10% move (docs/STUDY.md §2).
  */
 export function inLine(p: number, v?: VolumePoint): boolean {
-  if (!v) return false;
-  if (v.median) return Math.abs(p - v.median) <= Math.max(3 * 1.4826 * (v.mad ?? 0), 0.1 * v.median);
-  return v.avg > 0 && Math.abs(p / v.avg - 1) <= 0.3;
+  if (!v?.avg) return false;
+  const width = v.mad === undefined ? 0.3 * v.avg : Math.max(3 * 1.4826 * v.mad, 0.1 * v.avg);
+  return Math.abs(p - v.avg) <= width;
 }
 
 export const BEST = 'best';
@@ -53,18 +54,18 @@ export function quote(ctx: Ctx, id: string, city: string, side: Side, qty?: numb
     // trust is a property of the price you read, decided before sizing: an adjusted price must not vouch for itself.
     // "safe" never anchors on a single order that's out of line with the item's history.
     trusted = inLine(raw, v);
-    anchor = ctx.s.basis === 'safe' && !trusted ? (v?.median || base.avg || raw) : raw;
+    anchor = ctx.s.basis === 'safe' && !trusted ? (base.avg || raw) : raw;
   } else if (!instant && base.avg > 0) {
     // no live order right now (common for buy orders): when you place your own order, the 7-day average is a
     // fair guess at where it fills; an instant trade has nothing to trade against
     anchor = base.avg; trusted = base.perDay > 0; avgFallback = true;
   } else return null;
   // a sell order fills where the item actually trades, not at the lowest ask: a thin top of the book can sit far
-  // above the trades and still pass inLine() on a volatile item, so never start a sell order above the median.
-  // But never below the top buy order either (when it's in line): you could sell to it right now, and a bid above
-  // the median means the price has moved up since
+  // above the trades and still pass inLine() on a volatile item, so never start a sell order above the 7-day
+  // average (the anchor with the least bias after a move, docs/STUDY.md §1). But never below the top buy order
+  // either (when it's in line): you could sell to it right now
   const bid = d?.buy && inLine(d.buy, v) ? d.buy : 0;
-  const cap = side === 'sell' && !instant ? Math.max(v?.median || base.avg, bid) : 0;
+  const cap = side === 'sell' && !instant ? Math.max(base.avg, bid) : 0;
   const capped = cap > 0 && anchor > cap;
   if (capped) anchor = cap;
   const impact = marketImpact(qty, base.perDay, v?.sigma);

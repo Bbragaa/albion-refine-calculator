@@ -3,6 +3,18 @@
 A running log of the non-obvious design decisions in this project and why they were
 made — not a changelog of what changed, but of why. Newest first.
 
+## 2026-11-28 — Prices are judged and capped against the 7-day average, not the 28-day median
+
+**Decision:** `inLine()` centres its band on the 7-day average (the width still comes from the 28-day MAD,
+never under ±10%), the Safe basis replaces an untrusted price with the 7-day average, and a sell order starts
+no higher than max(7-day average, top buy order).
+
+**Why:** the backtest on six months of history (docs/STUDY.md) found the 28-day median the worst anchor tested:
+4.1% median error against 3.3% for the 7-day average, and after a ±10% move it is off by ~10% toward the old
+price, which is the Cedar Planks case. Centred on the median, the trust test rejected about one real price in
+five after a move; on the 7-day average, 12–14%, with the same 4.5% in calm markets. The last day's price is
+slightly more accurate on average but overshoots after a jump (+6% bias); the 7-day average stays near zero.
+
 ## 2026-11-28 — The sell-order cap never goes below the top buy order
 
 **Decision:** a sell order starts from the lower of the live ask and max(28-day median, top buy order), using the

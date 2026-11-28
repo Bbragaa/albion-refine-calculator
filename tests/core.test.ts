@@ -264,13 +264,18 @@ describe('outlier test adapts to each market', () => {
     expect(inLine(115, vp(100, 1))).toBe(false);    // band: max(3 × 1.4826 × 1, 10) = 10
     expect(inLine(115, vp(100, 5))).toBe(true);     // band: 3 × 1.4826 × 5 = 22.2
   });
-  it('never gets tighter than ±10% of the median', () => {
+  it('never gets tighter than ±10% of the average', () => {
     expect(inLine(109, vp(100, 0))).toBe(true);
     expect(inLine(111, vp(100, 0))).toBe(false);
   });
   it('falls back to ±30% of the 7-day average without 28-day stats', () => {
     expect(inLine(125, { perDay: 10, avg: 100 })).toBe(true);
     expect(inLine(135, { perDay: 10, avg: 100 })).toBe(false);
+  });
+  it('follows a market that has moved: centred on the 7-day average, not the 28-day median', () => {
+    const moved = { perDay: 1000, avg: 120, days: 7, median: 100, mad: 3 };   // traded at ~100 for weeks, ~120 this week
+    expect(inLine(118, moved)).toBe(true);
+    expect(inLine(150, moved)).toBe(false);
   });
 });
 
@@ -328,14 +333,14 @@ describe('steady markets only', () => {
 });
 
 describe('sell orders start no higher than where the item trades', () => {
-  // the Basalt case: the lowest ask (8,449) passes the outlier test on a volatile item, but trades sit at 7,204
+  // the Basalt case: the lowest ask (8,449) passes the outlier test on a volatile item, but trades sit lower (7-day avg 6,926)
   const v = { perDay: 500, avg: 6926, days: 7, median: 7204, mad: 389.5, sigma: 0.08 };
   const c = (s: Partial<Settings>) => ctx({ T7_ROCK: { Lymhurst: pp(8449, 6500) } }, s, { T7_ROCK: { Lymhurst: v } });
 
-  it('caps a sell order at the 28-day median and says so', () => {
+  it('caps a sell order at the 7-day average and says so', () => {
     const q = quote(c({ sellMode: 'order' }), 'T7_ROCK', 'Lymhurst', 'sell')!;
     expect(trustworthy(q)).toBe(true);
-    expect(q.p).toBe(7204);
+    expect(q.p).toBe(6926);
     expect(q.capped).toBe(true);
     expect(q.ts).toBeNull();
   });
@@ -354,6 +359,6 @@ describe('sell orders start no higher than where the item trades', () => {
     expect(cedar(1701).capped).toBe(true);
   });
   it('ignores a buy order that is out of line with the history', () => {
-    expect(cedar(5000).p).toBe(1549);
+    expect(cedar(5000).p).toBe(1534);
   });
 });

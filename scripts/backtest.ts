@@ -193,8 +193,8 @@ console.log(`Lowest median error per series (steady markets, ${nSeries} series w
 
 console.log('Trust test (inLine()): how often it would call the next traded day\'s real average price untrusted (steady markets):\n');
 const flags = (xs: Obs[], center: (o: Obs) => number) =>
-  pct(share(xs, o => !inLine(o.next, { perDay: o.perDay, avg: o.mean7, median: Math.round(center(o)), mad: Math.round(o.mad * 10) / 10 })));
-table(['Last day vs median', 'N', 'flagged (band around the median, the app)', '… around the 7-day mean', '… around the 7-day median'], ([
+  pct(share(xs, o => !inLine(o.next, { perDay: o.perDay, avg: Math.round(center(o)), mad: Math.round(o.mad * 10) / 10 })));
+table(['Last day vs median', 'N', 'flagged (band around the 28-day median)', '… around the 7-day mean (the app)', '… around the 7-day median'], ([
   ['all', st], ['below −10%', st.filter(o => gap(o) <= -0.1)], ['within ±10%', st.filter(o => Math.abs(gap(o)) < 0.1)], ['above +10%', st.filter(o => gap(o) >= 0.1)],
 ] as [string, Obs[]][]).map(([g, xs]) => [g, num(xs.length), flags(xs, o => o.med), flags(xs, o => o.mean7), flags(xs, o => o.med7)]));
 

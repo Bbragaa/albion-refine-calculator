@@ -40,7 +40,7 @@ export const EN = {
   openCalc: 'Open in calculator', showMore: 'Show all {n}', showLess: 'Show top 3',
 
   imIn: "I'm in", minMargin: 'Minimum margin (%)',
-  buyNote: 'Buy orders for raw material here, sized to one load home, a day of fills here and a day of sales where you sell (budget {budget}).',
+  buyNote: 'Buy orders for raw material here, sized to one load home, your budget ({budget}), and what your share of the market fills here and sells where you sell in the days you will wait.',
   noIdeas: 'Nothing worth a buy order here right now. Try another city, a lower margin or Update prices.',
   placeOrder: 'Buy order: {n} {item} at {p}', maxPrice: 'pay at most {p}',
   fillSoon: 'fills in under an hour', fillHours: 'fills in ~{n} h', fillDays: 'fills in ~{n} days',
@@ -108,7 +108,7 @@ export const PT: Record<Key, string> = {
   openCalc: 'Abrir na calculadora', showMore: 'Ver todos os {n}', showLess: 'Ver só o top 3',
 
   imIn: 'Estou em', minMargin: 'Margem mínima (%)',
-  buyNote: 'Buy orders de matéria-prima aqui, do tamanho de uma carga para levar, de um dia de compras nesta cidade e de um dia de vendas onde você vende (orçamento {budget}).',
+  buyNote: 'Buy orders de matéria-prima aqui, do tamanho de uma carga para levar, do seu orçamento ({budget}) e do que a sua fatia do mercado compra aqui e vende no destino nos dias que você espera.',
   noIdeas: 'Nada que valha uma buy order aqui agora. Tente outra cidade, uma margem menor ou atualize os preços.',
   placeOrder: 'Buy order: {n} {item} a {p}', maxPrice: 'pague no máximo {p}',
   fillSoon: 'enche em menos de 1 hora', fillHours: 'enche em ~{n} h', fillDays: 'enche em ~{n} dias',

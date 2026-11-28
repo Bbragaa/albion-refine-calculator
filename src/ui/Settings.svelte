@@ -17,6 +17,7 @@
     <h2>{t('set.you')}</h2>
     <Toggle bind:checked={settings.premium} label={t('premium')} />
     <Num label={t('budget')} bind:value={settings.budget} step={10000} />
+    <p class="hint">= {money(settings.budget)}</p>
     <Toggle bind:checked={settings.focus} label={t('useFocus')} />
     <Num label={t('focusAvail')} bind:value={settings.focusAvail} step={100} />
     <Num label={t('focusRed')} bind:value={settings.focusRed} max={99} />

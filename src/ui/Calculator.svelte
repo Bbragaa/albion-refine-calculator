@@ -55,6 +55,7 @@
       <small>
         {#if q.missing}<span class="old">{t('noData')}</span>
         {:else if q.avgFallback}<span class="old">{t('avgFallback')}</span>
+        {:else if q.capped}<span class="stale">{t('capped')}</span>
         {:else if q.manual}{t('yourPrice')} · <button type="button" class="link" onclick={() => delete overrides[q.key]}>{t('useMarket')}</button>
         {:else}
           <span class={age(q.ts).cls}>{age(q.ts).txt}</span>

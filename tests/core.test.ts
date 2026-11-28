@@ -321,3 +321,22 @@ describe('steady markets only', () => {
     expect(bestDeals(market(4), 'profit', 1).length).toBe(0);
   });
 });
+
+describe('sell orders start no higher than where the item trades', () => {
+  // the Basalt case: the lowest ask (8,449) passes the outlier test on a volatile item, but trades sit at 7,204
+  const v = { perDay: 500, avg: 6926, days: 7, median: 7204, mad: 389.5, sigma: 0.08 };
+  const c = (s: Partial<Settings>) => ctx({ T7_ROCK: { Lymhurst: pp(8449, 6500) } }, s, { T7_ROCK: { Lymhurst: v } });
+
+  it('caps a sell order at the 28-day median and says so', () => {
+    const q = quote(c({ sellMode: 'order' }), 'T7_ROCK', 'Lymhurst', 'sell')!;
+    expect(trustworthy(q)).toBe(true);
+    expect(q.p).toBe(7204);
+    expect(q.capped).toBe(true);
+    expect(q.ts).toBeNull();
+  });
+  it('leaves instant sales at the buy order alone', () => {
+    const q = quote(c({ sellMode: 'direct' }), 'T7_ROCK', 'Lymhurst', 'sell')!;
+    expect(q.p).toBe(6500);
+    expect(q.capped).toBeUndefined();
+  });
+});

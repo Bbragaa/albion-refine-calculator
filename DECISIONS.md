@@ -3,6 +3,18 @@
 A running log of the non-obvious design decisions in this project and why they were
 made — not a changelog of what changed, but of why. Newest first.
 
+## 2026-11-27 — A sell order starts no higher than the 28-day median
+
+**Decision:** when you sell with a sell order, `quote()` starts from the lower of the live ask and the 28-day
+median daily price (the 7-day average for prices cached without a median), and marks the quote `capped`; the
+calculator says so next to the price. Instant sales, at the highest buy order, are left alone.
+
+**Why:** the lowest ask is where the cheapest seller is waiting, not where the item trades. On volatile items the
+outlier test's band is wide enough to let an ask well above the trades through: T7 Basalt Block in Fort Sterling
+had an ask of 8,449 against a median trade of 7,204 and ranked first by return per day (57.6%). Capped, it makes
+371k instead of 622k and drops to second (34.4%); deals whose ask was already below the median don't change. This
+was chosen over a per-deal confidence score (MATH.md Part 2 G) as the simpler fix; the score is still open.
+
 ## 2026-11-28 — Only markets that trade on most days
 
 **Decision:** Best deals skips a route whose output market traded on fewer than 5 of the last 7 days

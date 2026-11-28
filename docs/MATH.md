@@ -141,7 +141,10 @@ For one item, city and side (you buy / you sell):
    `max(3 × 1.4826 × MAD, 10% × median)` of the 28-day median daily price. 1.4826 × MAD estimates a standard
    deviation, so this is "within 3 standard deviations", but robust to odd days. With the Safe basis an
    untrusted price is replaced by the median.
-5. **Batch size moves the price against you** (`marketImpact()`, square-root law, Part 2 A):
+5. **A sell order starts no higher than the 28-day median** (`capped`). The lowest ask is only where the
+   cheapest seller is waiting, not where the item trades; on a volatile item it can pass step 4 and still sit
+   well above the trades. Instant sales (to buy orders) are not capped.
+6. **Batch size moves the price against you** (`marketImpact()`, square-root law, Part 2 A):
    `impact = σ × sqrt(q / dailyVolume)`, capped at 50%; buying pays `p × (1 + impact)`, selling gets
    `p × (1 − impact)`. σ is the item's daily volatility (6% when unknown); no trades this week means the cap.
 

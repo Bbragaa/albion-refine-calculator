@@ -77,7 +77,7 @@
       </select>
     </label>
     <label class="field">{t('howMany')}
-      <input type="number" min="0" value={calc.qty} oninput={e => (calc.qty = +e.currentTarget.value || 0)} />
+      <NumInput min="0" value={calc.qty} onvalue={v => (calc.qty = v ?? 0)} />
     </label>
     <label class="field">{t('buyCity')}
       <select bind:value={calc.buy}>{#each cityOptions('buy') as [v, l] (v)}<option value={v}>{l}</option>{/each}</select>

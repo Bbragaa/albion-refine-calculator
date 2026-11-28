@@ -177,7 +177,8 @@ For every recipe, refining in its bonus city, try every buy city × sell city on
 routes with an untrusted price, or an output market that traded on fewer than 5 of the last 7 days (also the
 inputs when you buy with buy orders). The most you could sell is `qmax = min(affordable, share × dailyVolume ×
 daysYouWait)`; sizes from 100% down to 5% of `qmax` are tried and the one with the highest total profit wins
-(Part 2 D). Pork Pies and Travel Planner costs are subtracted. Each recipe keeps its best route, ranked by total
+(Part 2 D). Pork Pies and Travel Planner costs are subtracted. Each size is priced at its own size and, if that
+plus pies and Travel Planners costs more than your budget, shrunk in proportion until it fits (`withinBudget()`). Each recipe keeps its best route, ranked by total
 profit, silver per hour = profit / (0.25 h + hauling hours), or return per day:
 
 ```
@@ -198,6 +199,8 @@ skip if order > maxPrice          (the queue is already above your limit: it wou
 qty      = min(affordable, one load home, what your share fills in C and sells at the destination in the days you wait)
 fill time ≈ raw units / (share × raw daily volume) × 24 h
 ```
+
+Priced at that size, the batch is shrunk to your budget the same way as in Best deals.
 `maxPrice` comes from requiring `profit/unit ≥ minMargin × net` and solving for the raw price. Ranked by profit per trip.
 
 ---

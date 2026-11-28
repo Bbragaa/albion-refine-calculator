@@ -3,6 +3,17 @@
 A running log of the non-obvious design decisions in this project and why they were
 made — not a changelog of what changed, but of why. Newest first.
 
+## 2026-11-27 — Batches are shrunk to the budget after they're priced
+
+**Decision:** Best deals and Buy here price each batch at its own size, then, if it costs more than your budget
+(Pork Pies and Travel Planners included), shrink it in proportion and price it again until it fits
+(`withinBudget()`, `src/core/deals.ts`).
+
+**Why:** `affordable()` sizes a batch with the prices before the batch moves them and without hauling costs. Once
+prices move against big batches, the real batch can cost more than you have: with a 10M budget, Chestnut Planks
+asked for 10.9M on real Americas prices, and a thin market in the tests asked for 1.4M on a 1M budget. A smaller
+batch only gets cheaper per unit, so one or two proportional steps fit it; the loop is capped at five.
+
 ## 2026-11-27 — A sell order starts no higher than the 28-day median
 
 **Decision:** when you sell with a sell order, `quote()` starts from the lower of the live ask and the 28-day

@@ -177,19 +177,24 @@ describe('big-batch pricing: impact always goes against you', () => {
 });
 
 describe('best deals re-quotes at the real batch size', () => {
+  const c = ctx(
+    { T4_ORE: { Thetford: pp(250) }, T3_METALBAR: { Thetford: pp(100) }, T4_METALBAR: { Thetford: pp(1000) } },
+    { budget: 1_000_000, basis: 'live' },
+    {
+      T4_ORE: { Thetford: { perDay: 1, avg: 300 } },         // perDay of 1: any real batch hits the impact cap
+      T3_METALBAR: { Thetford: { perDay: 100000, avg: 100 } },
+      T4_METALBAR: { Thetford: { perDay: 100000, avg: 1000 } },
+    },
+  );
   it('does not let the seed price used to size the batch leak into the final deal', () => {
-    const c = ctx(
-      { T4_ORE: { Thetford: pp(250) }, T3_METALBAR: { Thetford: pp(100) }, T4_METALBAR: { Thetford: pp(1000) } },
-      { budget: 1_000_000, basis: 'live' },
-      {
-        T4_ORE: { Thetford: { perDay: 1, avg: 300 } },         // perDay of 1: any real batch hits the impact cap
-        T3_METALBAR: { Thetford: { perDay: 100000, avg: 100 } },
-        T4_METALBAR: { Thetford: { perDay: 100000, avg: 1000 } },
-      },
-    );
     const [deal] = bestDeals(c, 'profit', 1);
     expect(deal).toBeDefined();
     expect(deal.u.raw.p).toBe(375);   // not 250: the seed only sized the batch, the final quote re-priced it
+  });
+  it('shrinks the batch to the budget once the real prices are in', () => {
+    const [deal] = bestDeals(c, 'profit', 1);
+    expect(deal.invest).toBeLessThanOrEqual(1_000_000);   // sized at 250 a unit, it would cost far more at 375
+    expect(deal.invest).toBeGreaterThan(950_000);         // shrunk to fit, not cut down a size step
   });
 });
 

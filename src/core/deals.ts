@@ -7,19 +7,40 @@ import {
 
 export const OVERHEAD_H = 0.25;   // ponytail: flat 15 min to buy, refine and sell; make it a setting if it ever matters
 
-export interface Deal { u: Unit; b: Batch; h: Haul; profit: number; invest: number; perHour: number }
+export interface Timing {
+  buyDays: number;    // waiting for buy orders to fill (0 when buying instantly)
+  sellDays: number;   // selling at your share of daily volume
+  days: number;       // the whole cycle: fill, haul, refine, sell
+  perDay: number;     // profit per silver invested per day: the return while your silver is tied up
+}
+
+/** How long a batch ties your silver up, if you can take `share`% of each market's daily trading. */
+export function timing(ctx: Ctx, u: Unit, b: Batch, h: Haul, invest: number, profit: number): Timing {
+  const share = Math.max(ctx.s.share, 1) / 100;
+  const days = (units: number, perDay: number) => units <= 0 ? 0 : perDay > 0 ? units / (share * perDay) : Infinity;
+  const buyDays = ctx.s.buyMode === 'order' ? Math.max(days(h.nRaw, u.raw.perDay), days(h.nLow, u.low?.perDay ?? 0)) : 0;
+  const sellDays = days(b.qty, u.out.perDay);
+  const total = buyDays + sellDays + (OVERHEAD_H + h.hours) / 24;
+  return { buyDays, sellDays, days: total, perDay: invest > 0 && isFinite(total) ? profit / invest / total : 0 };
+}
+
+/** Most units your share of a market trades within the days you're willing to wait. */
+export const sellable = (ctx: Ctx, perDay: number) => Math.floor(Math.max(ctx.s.share, 1) / 100 * perDay * Math.max(ctx.s.maxDays, 0));
+
+export type DealSort = 'profit' | 'hour' | 'day';
+export interface Deal { u: Unit; b: Batch; h: Haul; profit: number; invest: number; perHour: number; time: Timing }
 
 /** Every recipe, refined in its bonus city, tried with every buy city × sell city on the safe ring; each recipe keeps its best route. */
-export function bestDeals(ctx: Ctx, sortBy: 'profit' | 'hour', limit = 3): Deal[] {
-  const score = (d: Deal) => sortBy === 'profit' ? d.profit : d.perHour;
+export function bestDeals(ctx: Ctx, sortBy: DealSort, limit = 3): Deal[] {
+  const score = (d: Deal) => sortBy === 'profit' ? d.profit : sortBy === 'hour' ? d.perHour : d.time.perDay;
   const deals: Deal[] = [];
   for (const r of RECIPES) {
     let top: Deal | null = null;
     for (const bc of RING) for (const sc of RING) {
       const seed = unit(ctx, r, BONUS_CITY[r.res], bc, sc);   // worst case, just to size the batch
       if (seed.missing || seed.costN <= 0) continue;
-      // ponytail: stop at one day of market volume; the API has no order book depth to do better
-      const qty = Math.min(affordable(seed, ctx.s.budget), seed.out.perDay);
+      // no bigger than what your share of the market sells in the days you'll wait
+      const qty = Math.min(affordable(seed, ctx.s.budget), sellable(ctx, seed.out.perDay));
       if (qty <= 0) continue;
       const u = unit(ctx, r, BONUS_CITY[r.res], bc, sc, qty);   // re-quote at the real batch size
       if (u.missing || u.costN <= 0 || ![u.raw, u.low, u.out].every(q => !q || trustworthy(q))) continue;
@@ -27,7 +48,8 @@ export function bestDeals(ctx: Ctx, sortBy: 'profit' | 'hour', limit = 3): Deal[
       if (isNaN(h.hours)) continue;   // route leaves the safe ring
       const profit = b.profit - h.pieCost - h.tpCost;
       if (profit <= 0) continue;
-      const d = { u, b, h, profit, invest: b.invest + h.pieCost + h.tpCost, perHour: profit / (OVERHEAD_H + h.hours) };
+      const invest = b.invest + h.pieCost + h.tpCost;
+      const d = { u, b, h, profit, invest, perHour: profit / (OVERHEAD_H + h.hours), time: timing(ctx, u, b, h, invest, profit) };
       if (!top || score(d) > score(top)) top = d;
     }
     if (top) deals.push(top);
@@ -39,8 +61,8 @@ export interface BuyIdea {
   u: Unit; b: Batch; h: Haul;
   order: number;      // buy order price to place for the raw material
   maxPrice: number;   // highest raw price that still keeps your minimum margin
-  fillHours: number;  // rough time to fill, from what this city trades per day
-  profit: number; invest: number; perTrip: number;
+  fillHours: number;  // rough time to fill, at your share of what this city trades per day
+  profit: number; invest: number; perTrip: number; time: Timing;
 }
 
 /**
@@ -80,7 +102,7 @@ export function buyHere(ctx: Ctx, here: string, limit = 10): BuyIdea[] {
       const u = economics(ctx, r, refine, rawAt(order), low, out, 0.025, lowFee);
       const rawKg = weightOf(r.raw) * ((s.backpacks[r.res] ?? 0) >= r.t ? 0.7 : 1);
       const loadPerUnit = keep * (u.rawQ * rawKg + (r.low && low?.city === here ? u.lowQ * weightOf(r.low) : 0));
-      let qty = Math.min(affordable(u, s.budget), Math.floor(vol.perDay / (u.rawQ * keep)), out.perDay);
+      let qty = Math.min(affordable(u, s.budget), Math.floor(sellable(ctx, vol.perDay) / (u.rawQ * keep)), sellable(ctx, out.perDay));
       if (here !== refine && cap > 0) qty = Math.min(qty, Math.floor(cap / loadPerUnit));
       if (qty <= 0) continue;
       // re-quote low/out at the real physical size now that qty is known — the buy order price itself
@@ -93,9 +115,10 @@ export function buyHere(ctx: Ctx, here: string, limit = 10): BuyIdea[] {
       if (isNaN(h.hours)) continue;
       const profit = b.profit - h.pieCost - h.tpCost;
       if (profit <= 0) continue;
+      const invest = b.invest + h.pieCost + h.tpCost;
       const idea: BuyIdea = {
-        u: finalU, b, h, order, maxPrice, fillHours: (h.nRaw / vol.perDay) * 24,
-        profit, invest: b.invest + h.pieCost + h.tpCost, perTrip: profit / Math.max(1, h.trips),
+        u: finalU, b, h, order, maxPrice, fillHours: (h.nRaw / (Math.max(s.share, 1) / 100 * vol.perDay)) * 24,
+        profit, invest, perTrip: profit / Math.max(1, h.trips), time: timing(ctx, finalU, b, h, invest, profit),
       };
       if (!best || idea.perTrip > best.perTrip) best = idea;
     }

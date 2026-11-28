@@ -3,6 +3,20 @@
 A running log of the non-obvious design decisions in this project and why they were
 made — not a changelog of what changed, but of why. Newest first.
 
+## 2026-11-28 — Batches sized to your share of the market, with time to sell and return per day
+
+**Decision:** two settings, `share` (your % of an item's daily trading, default 15) and `maxDays` (days you'll
+wait to sell, default 3). Best deals and Buy here size a batch to at most `share × daily volume × maxDays`
+instead of one full day of volume, and buy orders fill at that same share. Every deal reports
+`timing()` (`src/core/deals.ts`): days to fill buy orders, days to sell, the whole cycle, and the return per
+day — profit ÷ invested ÷ days — which is also a third way to rank Best deals.
+
+**Why:** capping at one day of volume assumed you could sell the entire market's daily trade yourself; the
+other sellers don't disappear. Execution desks in finance plan to take 5–20% of daily volume. And a big margin
+that takes ten days to sell earns less, per silver per day, than a small one that sells today; retail measures
+the same thing as return on inventory investment (GMROI). Showing the days makes "it will never sell" visible
+before you buy.
+
 ## 2026-11-28 — Batch size moves the price against you, by the square-root law
 
 **Decision:** `quote()` no longer blends big batches toward the 7-day average. It starts from the price you'd

@@ -29,7 +29,7 @@ export const ui = $state(load('ar.ui', {
   server: 'west' as Server,
   tab: 'calc' as Tab,
   here: 'Martlock',               // "Buy here" city
-  dealSort: 'profit' as 'profit' | 'hour',
+  dealSort: 'profit' as 'profit' | 'hour' | 'day',
 }));
 if (TABS.includes(hashTab)) ui.tab = hashTab;
 persist('ar.ui', () => ui);

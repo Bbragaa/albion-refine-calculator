@@ -220,8 +220,8 @@ describe('buy here', () => {
     );
     const [idea] = buyHere(thinOut, 'Martlock');
     expect(idea.u.r.out).toBe('T3_CLOTH');
-    expect(idea.b.qty).toBe(10);     // capped by the thin 10/day output market
-    expect(idea.u.out.p).toBeCloseTo(150.4, 6);  // 160 less one daily volatility: that qty is a full day of this market
+    expect(idea.b.qty).toBe(4);      // your 15% of a 10/day market, over the 3 days you'll wait
+    expect(idea.u.out.p).toBeCloseTo(160 * (1 - 0.06 * Math.sqrt(0.4)), 6);  // 4 units are 40% of a day here
   });
 });
 
@@ -266,5 +266,24 @@ describe('outlier test adapts to each market', () => {
   it('falls back to ±30% of the 7-day average without 28-day stats', () => {
     expect(inLine(125, { perDay: 10, avg: 100 })).toBe(true);
     expect(inLine(135, { perDay: 10, avg: 100 })).toBe(false);
+  });
+});
+
+describe('time to sell', () => {
+  it('sizes a batch to what your share of the market sells in the days you will wait, and says how long', () => {
+    const c = ctx(
+      { T4_ORE: { Thetford: pp(150) }, T3_METALBAR: { Thetford: pp(100) }, T4_METALBAR: { Thetford: pp(1000) } },
+      { budget: 10_000_000, share: 15, maxDays: 3, focus: false },
+      {
+        T4_ORE: { Thetford: { perDay: 100000, avg: 150 } },
+        T3_METALBAR: { Thetford: { perDay: 100000, avg: 100 } },
+        T4_METALBAR: { Thetford: { perDay: 1000, avg: 1000 } },
+      },
+    );
+    const [deal] = bestDeals(c, 'day', 1);
+    expect(deal.b.qty).toBe(450);                       // 15% × 1,000 a day × 3 days
+    expect(deal.time.sellDays).toBeCloseTo(3, 6);
+    expect(deal.time.buyDays).toBe(0);                  // instant buy
+    expect(deal.time.perDay).toBeCloseTo(deal.profit / deal.invest / deal.time.days, 9);
   });
 });

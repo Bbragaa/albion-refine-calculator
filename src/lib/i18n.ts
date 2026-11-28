@@ -28,7 +28,7 @@ export const EN = {
   loadNormal: 'Normal load (100%)', loadOver: 'Overloaded (130%, 80% speed)',
   trips: '{n} trip(s), {hop}, {min} min each way', nextDoor: 'next door', farSide: 'far side',
 
-  rankBy: 'Rank by', totalProfit: 'Total profit', perHour: 'Silver per hour', perDayReturn: 'Return per day',
+  rankBy: 'Rank by', rankedBy: 'Ranked by {what}: {v}', totalProfit: 'Total profit', perHour: 'Silver per hour', perDayReturn: 'Return per day',
   cycle: '~{days} days start to finish (sells in ~{sell}) · {r} return per day',
   share: 'Your share of daily trading (%)', maxDays: 'Days you will wait to sell',
   shareHint: 'Other players trade too: you rarely get more than 10–20% of a day. Batches are sized to what that share sells in the days you will wait, and buy orders fill at that pace.',
@@ -96,7 +96,7 @@ export const PT: Record<Key, string> = {
   loadNormal: 'Carga normal (100%)', loadOver: 'Overloaded (130%, 80% da velocidade)',
   trips: '{n} viagem(ns), {hop}, {min} min cada ida', nextDoor: 'vizinha', farSide: 'do outro lado',
 
-  rankBy: 'Ordenar por', totalProfit: 'Lucro total', perHour: 'Silver por hora', perDayReturn: 'Retorno por dia',
+  rankBy: 'Ordenar por', rankedBy: 'Ordenado por {what}: {v}', totalProfit: 'Lucro total', perHour: 'Silver por hora', perDayReturn: 'Retorno por dia',
   cycle: '~{days} dias do início ao fim (vende em ~{sell}) · {r} de retorno por dia',
   share: 'Sua fatia do volume diário (%)', maxDays: 'Dias que você espera para vender',
   shareHint: 'Outros jogadores também negociam: raramente você pega mais de 10–20% de um dia. Os lotes são do tamanho que essa fatia vende nos dias que você espera, e as buy orders enchem nesse ritmo.',

@@ -3,6 +3,17 @@
 A running log of the non-obvious design decisions in this project and why they were
 made — not a changelog of what changed, but of why. Newest first.
 
+## 2026-11-28 — Best deals' big number is always the profit; the sort metric gets its own line
+
+**Decision:** the large number on each Best deals card is always the total profit, the same number the
+calculator shows when you open the deal. When sorted by silver per hour or return per day, a bold line under it
+says "Ranked by …" with that value. This replaces the 2026-11-27 decision to make the big number follow the sort.
+
+**Why:** sorted by hour, a same-city deal showed 8,002,761 in big type (its silver per hour, from 2.0M profit
+over 15 minutes), and "Open in calculator" showed +2,000,690. Both were right, but it read as two different
+profits. Keeping profit big and naming the ranking value right under it keeps the order readable, which was
+the reason for the earlier decision.
+
 ## 2026-11-28 — No price impact model: batches are capped by your share of the market instead
 
 **Decision:** removed the square-root impact (`marketImpact()`), the volatility it used (`sigma` in

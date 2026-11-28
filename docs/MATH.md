@@ -3,6 +3,7 @@
 Every number the calculator shows, how it is computed, and why. Part 1 is what the code does today
 (`src/core/calc.ts`, `src/core/deals.ts`). Part 2 is the improvement plan for Best deals, with the
 reasoning from other markets. Formulas use plain notation; each section ends with the code that runs it.
+Which of these pricing pieces six months of market history actually supports is tested in [STUDY.md](STUDY.md).
 
 ---
 

@@ -305,3 +305,19 @@ describe('best batch size', () => {
     expect(deal.profit).toBeGreaterThan(0);
   });
 });
+
+describe('steady markets only', () => {
+  it('leaves out an output market that traded on fewer than 5 of the last 7 days', () => {
+    const market = (days: number) => ctx(
+      { T4_ORE: { Thetford: pp(150) }, T3_METALBAR: { Thetford: pp(100) }, T4_METALBAR: { Thetford: pp(1000) } },
+      { budget: 1_000_000 },
+      {
+        T4_ORE: { Thetford: { perDay: 1e5, avg: 150, days: 7 } },
+        T3_METALBAR: { Thetford: { perDay: 1e5, avg: 100, days: 7 } },
+        T4_METALBAR: { Thetford: { perDay: 1000, avg: 1000, days } },
+      },
+    );
+    expect(bestDeals(market(5), 'profit', 1).length).toBe(1);
+    expect(bestDeals(market(4), 'profit', 1).length).toBe(0);
+  });
+});

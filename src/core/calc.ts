@@ -12,6 +12,7 @@ export interface Quote {
   p: number; city: string; key: string;
   ts: number | null;            // epoch minutes the price was seen; null when you typed it
   perDay: number; avg: number;  // 7-day sales volume and average price in that city
+  days?: number;                // how many of the last 7 days it traded there (unknown in older cached data)
   manual?: boolean; missing?: boolean;
   avgFallback?: boolean;        // no live order to read right now; p is the 7-day average instead
   trusted?: boolean;            // the price as read, before any batch-size adjustment, looks like the real market
@@ -39,7 +40,7 @@ const none = (id: string, city: string, side: Side): Quote =>
  */
 export function quote(ctx: Ctx, id: string, city: string, side: Side, qty?: number): Quote | null {
   const v = ctx.m.volume[id]?.[city];
-  const base = { city, key: priceKey(id, city, side), perDay: v?.perDay ?? 0, avg: v?.avg ?? 0 };
+  const base = { city, key: priceKey(id, city, side), perDay: v?.perDay ?? 0, avg: v?.avg ?? 0, days: v?.days };
   if (base.key in ctx.ovr) return { ...base, p: ctx.ovr[base.key], ts: null, manual: true };
   const d = ctx.m.prices[id]?.[city];
   const fromSellOrders = side === 'buy' ? ctx.s.buyMode === 'direct' : ctx.s.sellMode === 'order';
@@ -87,6 +88,10 @@ export function pick(ctx: Ctx, id: string, city: string, side: Side, qty?: numbe
   }
   return best ?? none(id, RING[0], side);
 }
+
+/** Trades on most days: at least 5 of the last 7. Unknown (older cached data) counts as steady. */
+export const MIN_DAYS = 5;
+export const steady = (q: Quote) => !!q.manual || (q.days ?? MIN_DAYS) >= MIN_DAYS;
 
 /** A price you typed, or one that looked like the real market when it was read (see quote()). */
 export const trustworthy = (q: Quote) => !!q.manual || !!q.trusted;

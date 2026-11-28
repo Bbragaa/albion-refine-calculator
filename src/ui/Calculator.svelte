@@ -1,6 +1,6 @@
 <script lang="ts">
   import { BONUS_CITY, CITIES, RES_KEYS, nameOf, recipesOf, tierLabel, type Recipe, type ResKey } from '../core/game.ts';
-  import { BEST, batch, breakEven, haul, haulWith, rounds, trustworthy, unit, type Quote } from '../core/calc.ts';
+  import { BEST, batch, breakEven, haul, haulWith, rounds, steady, trustworthy, unit, type Quote } from '../core/calc.ts';
   import { calc, ctx, overrides, settings, t, ui } from '../lib/state.svelte.ts';
   import { age, money, one, pct, signed, tone } from '../lib/format.ts';
   import Seg from './Seg.svelte';
@@ -59,6 +59,7 @@
         {:else}
           <span class={age(q.ts).cls}>{age(q.ts).txt}</span>
           {#if !trustworthy(q)} · <span class="old">{t('unreliable')}</span>{/if}
+          {#if !steady(q)} · <span class="stale">{t('fewDays', { n: q.days ?? 0 })}</span>{/if}
         {/if}
         {#if q.avg && !q.avgFallback} · {t('avg7', { p: money(q.avg) })}{/if}
       </small>

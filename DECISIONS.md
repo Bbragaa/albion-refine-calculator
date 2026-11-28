@@ -3,6 +3,18 @@
 A running log of the non-obvious design decisions in this project and why they were
 made — not a changelog of what changed, but of why. Newest first.
 
+## 2026-11-28 — Only markets that trade on most days
+
+**Decision:** Best deals skips a route whose output market traded on fewer than 5 of the last 7 days
+(`steady()`, `MIN_DAYS`, `src/core/calc.ts`), and also its raw and lower-tier markets when you buy with buy
+orders. Buy here requires the raw material to trade on 5 of 7 days in your city. The calculator shows
+"traded only N of the last 7 days" instead of hiding anything.
+
+**Why:** volume alone can't tell "sells every day" from "10,000 once, then nothing", and EVE trading tools
+filter by how often an item trades for the same reason. On the Americas snapshot only 294 of 940 item-city
+pairs traded all 7 days and 330 traded on fewer than 5; a deal in those depends on a buyer who may not come.
+Prices cached by older versions have no day count and are treated as steady rather than dropped.
+
 ## 2026-11-28 — Best deals picks the batch size that earns the most, and return per day counts all your silver
 
 **Decision:** for each route, `bestDeals()` tries batch sizes from 100% down to 5% of the most you could sell

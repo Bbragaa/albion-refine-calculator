@@ -1,7 +1,7 @@
 // Rankings built on calc.ts: the best deals across the map, and what to buy in the city you're standing in.
 import { BONUS_CITY, RECIPES, RING, weightOf } from './game.ts';
 import {
-  affordable, batch, capacity, economics, haul, priceKey, quote, trustworthy, unit,
+  MIN_DAYS, affordable, batch, capacity, economics, haul, priceKey, quote, steady, trustworthy, unit,
   type Batch, type Ctx, type Haul, type Quote, type Unit,
 } from './calc.ts';
 
@@ -45,6 +45,9 @@ export function bestDeals(ctx: Ctx, sortBy: DealSort, limit = 3): Deal[] {
     for (const bc of RING) for (const sc of RING) {
       const seed = unit(ctx, r, BONUS_CITY[r.res], bc, sc);   // prices before sizing, just to size the batch
       if (seed.missing || seed.costN <= 0 || ![seed.raw, seed.low, seed.out].every(q => !q || trustworthy(q))) continue;
+      // you need buyers on most days to sell, and sellers on most days if you wait for buy orders to fill
+      const waitsOnFills = ctx.s.buyMode === 'order';
+      if (!steady(seed.out) || (waitsOnFills && ![seed.raw, seed.low].every(q => !q || steady(q)))) continue;
       // no bigger than what your share of the market sells in the days you'll wait
       const qmax = Math.min(affordable(seed, ctx.s.budget), sellable(ctx, seed.out.perDay));
       if (qmax <= 0) continue;
@@ -87,11 +90,11 @@ export function buyHere(ctx: Ctx, here: string, limit = 10): BuyIdea[] {
   for (const r of RECIPES) {
     const refine = BONUS_CITY[r.res];
     const vol = ctx.m.volume[r.raw]?.[here], top = ctx.m.prices[r.raw]?.[here];
-    if (!vol?.perDay) continue;   // nobody trades it here: an order would sit forever
+    if (!vol?.perDay || (vol.days ?? MIN_DAYS) < MIN_DAYS) continue;   // not traded here on most days: an order would sit
     let low: Quote | null = null;
     if (r.low) {
       const lowId = r.low;
-      low = [here, refine].map(c => quote(ctx, lowId, c, 'buy')).filter((q): q is Quote => !!q && trustworthy(q))
+      low = [here, refine].map(c => quote(ctx, lowId, c, 'buy')).filter((q): q is Quote => !!q && trustworthy(q) && steady(q))
         .sort((a, b) => a.p - b.p)[0] ?? null;
       if (!low) continue;
     }
@@ -101,7 +104,7 @@ export function buyHere(ctx: Ctx, here: string, limit = 10): BuyIdea[] {
     let best: BuyIdea | null = null;
     for (const sell of RING) {
       const out = quote(ctx, r.out, sell, 'sell');
-      if (!out || !trustworthy(out) || !out.perDay) continue;
+      if (!out || !trustworthy(out) || !steady(out) || !out.perDay) continue;
       const rawAt = (p: number): Quote => ({ p, city: here, key: priceKey(r.raw, here, 'buy'), ts: null, perDay: vol.perDay, avg: vol.avg });
       const probe = economics(ctx, r, refine, rawAt(0), low, out, 0.025, lowFee);
       const keep = 1 - probe.rrrN;   // returns without focus, so focus is a bonus on top

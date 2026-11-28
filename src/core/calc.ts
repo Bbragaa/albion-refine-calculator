@@ -16,7 +16,7 @@ export interface Quote {
   manual?: boolean; missing?: boolean;
   avgFallback?: boolean;        // no live order to read right now; p is the 7-day average instead
   trusted?: boolean;            // the price as read, before any batch-size adjustment, looks like the real market
-  capped?: boolean;             // a sell order priced above where the item trades; p starts from the 28-day median
+  capped?: boolean;             // a sell order priced above where the item trades; p starts from the 28-day median or the top buy order
 }
 
 /**
@@ -60,8 +60,11 @@ export function quote(ctx: Ctx, id: string, city: string, side: Side, qty?: numb
     anchor = base.avg; trusted = base.perDay > 0; avgFallback = true;
   } else return null;
   // a sell order fills where the item actually trades, not at the lowest ask: a thin top of the book can sit far
-  // above the trades and still pass inLine() on a volatile item, so never start a sell order above the median
-  const cap = side === 'sell' && !instant ? (v?.median || base.avg) : 0;
+  // above the trades and still pass inLine() on a volatile item, so never start a sell order above the median.
+  // But never below the top buy order either (when it's in line): you could sell to it right now, and a bid above
+  // the median means the price has moved up since
+  const bid = d?.buy && inLine(d.buy, v) ? d.buy : 0;
+  const cap = side === 'sell' && !instant ? Math.max(v?.median || base.avg, bid) : 0;
   const capped = cap > 0 && anchor > cap;
   if (capped) anchor = cap;
   const impact = marketImpact(qty, base.perDay, v?.sigma);

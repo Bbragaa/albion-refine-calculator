@@ -3,6 +3,16 @@
 A running log of the non-obvious design decisions in this project and why they were
 made — not a changelog of what changed, but of why. Newest first.
 
+## 2026-11-28 — The sell-order cap never goes below the top buy order
+
+**Decision:** a sell order starts from the lower of the live ask and max(28-day median, top buy order), using the
+buy order only when it is in line with the item's history (`inLine()`).
+
+**Why:** the median lags a market that has moved up. T5.1 Cedar Planks in Fort Sterling had a buy order at 1,701
+against a median of 1,549, and the cap priced a sell order at 1,549, below what you could get by selling instantly
+(+65 a unit instead of +207). The buy order is ignored when it's out of line, so one odd high bid can't inflate a
+deal; that keeps the original reason for the cap (the Basalt case, whose buy order sat below the median).
+
 ## 2026-11-27 — Batches are shrunk to the budget after they're priced
 
 **Decision:** Best deals and Buy here price each batch at its own size, then, if it costs more than your budget

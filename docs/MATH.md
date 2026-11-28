@@ -128,27 +128,26 @@ else:                          qty = focusQty + floor((budget − focusQty × co
 ```
 → `affordable()`.
 
-### 9. Prices: what `quote()` does on this branch
+### 9. Prices: what `quote()` does
 
 For one item, city and side (you buy / you sell):
 
 1. A price you typed always wins.
 2. Otherwise read the live order: lowest sell order if you buy instantly or sell by sell order; highest
    buy order if you place a buy order or sell instantly.
-3. **Trust:** the live price is "trustworthy" when it is within ±30% of the item's 7-day average there.
-   With the Safe basis, an untrustworthy price is replaced by the average.
-4. **Batch size:** with `ratio = min(qty / dailyVolume, 1)`, the price blends toward the 7-day average:
-   `p = anchor + ratio × (avg − anchor)`.
-5. **No live order:** fall back to the 7-day average (`avgFallback`).
+3. **No live order:** if you place your own order, use the 7-day average (`avgFallback`); an instant trade
+   with nobody on the other side has no price at all.
+4. **Trust**, decided on the price as read, before any size adjustment (`inLine()`): within
+   `max(3 × 1.4826 × MAD, 10% × median)` of the 28-day median daily price. 1.4826 × MAD estimates a standard
+   deviation, so this is "within 3 standard deviations", but robust to odd days. With the Safe basis an
+   untrusted price is replaced by the median.
+5. **Batch size moves the price against you** (`marketImpact()`, square-root law, Part 2 A):
+   `impact = σ × sqrt(q / dailyVolume)`, capped at 50%; buying pays `p × (1 + impact)`, selling gets
+   `p × (1 − impact)`. σ is the item's daily volatility (6% when unknown); no trades this week means the cap.
 
-Known problems with steps 3–5 (measured on 796 real item-city pairs, Americas):
-- The average is not "the worse price". It mixes trades from both sides. In 65% of pairs the lowest sell
-  order is **above** the average, so blending makes big *purchases* cheaper; in 31% it is below, so big
-  sell orders get *pricier*. Buying more should always cost more, and selling more should always earn less.
-- Trust is checked after the blend, so a batch of a full day's volume becomes the average and always passes.
-- With no buy orders at all (29% of pairs), you cannot sell *instantly*; the average is only a fair guess
-  when you place your own order.
-Part 2 replaces this.
+History behind it (`mergeHistory()`): 28 days, summed over qualities per day. Kept per item and city:
+units per day and average price (last 7 full days), days traded (of 7), median and MAD of daily prices and
+σ = standard deviation of `ln(price_d / price_{d−1})` (last 28 days).
 
 ### 10. Hauling
 
@@ -169,14 +168,22 @@ Pork Pies per loaded leg = ceil((leg minutes + 5) / 30)          a pie lasts 30 
 Harvester backpack: raw of that type, up to its tier, weighs 30% less. Weights come from the game files.
 → `capacity()`, `haul()`.
 
-### 11. Best deals (today)
+### 11. Best deals
 
-For every recipe, refining in its bonus city, try every buy city × sell city on the ring (25 routes):
-size the batch at `min(affordable, one day of sales volume)`, re-quote at that size, drop routes with an
-untrustworthy price, subtract Pork Pies and Travel Planner costs, keep the recipe's best route.
-Rank by total profit, or by silver per hour = profit / (0.25 h + hauling hours).
+For every recipe, refining in its bonus city, try every buy city × sell city on the ring (25 routes). Skip
+routes with an untrusted price, or an output market that traded on fewer than 5 of the last 7 days (also the
+inputs when you buy with buy orders). The most you could sell is `qmax = min(affordable, share × dailyVolume ×
+daysYouWait)`; sizes from 100% down to 5% of `qmax` are tried and the one with the highest total profit wins
+(Part 2 D). Pork Pies and Travel Planner costs are subtracted. Each recipe keeps its best route, ranked by total
+profit, silver per hour = profit / (0.25 h + hauling hours), or return per day:
 
-### 12. Buy here (today)
+```
+days to sell = qty / (share × dailyVolume)        days to fill buy orders: the same, on the inputs
+cycle        = fill days + hauling + 15 min + days to sell
+return/day   = profit / max(invested, budget) / max(cycle, 1 day)
+```
+
+### 12. Buy here
 
 You stand in city C. For each recipe whose raw material trades in C, refine in its bonus city, try each sell city:
 
@@ -185,8 +192,8 @@ keep     = 1 − RRR_noFocus
 maxPrice = ( net × (1 − minMargin) − fee − lowQ × lowPrice × (1 + lowFee) × keep ) / ( rawQ × 1.025 × keep )
 order    = top buy order + 1      (or the 7-day average if the top order is stale or below half of it)
 skip if order > maxPrice          (the queue is already above your limit: it would never fill)
-qty      = min(affordable, one load home, one day of raw fills in C, one day of sales at the destination)
-fill time ≈ raw units / raw daily volume × 24 h
+qty      = min(affordable, one load home, what your share fills in C and sells at the destination in the days you wait)
+fill time ≈ raw units / (share × raw daily volume) × 24 h
 ```
 `maxPrice` comes from requiring `profit/unit ≥ minMargin × net` and solving for the raw price. Ranked by profit per trip.
 
@@ -276,12 +283,11 @@ Combine, for example as a product of 0–1 factors: price age, days traded out o
 your share of daily volume, and whether the live price passed the outlier rule. Show it as high / medium /
 low next to the profit, and optionally rank by `profit × confidence`.
 
-### H. Order of work
+### H. Status
 
-1. Replace the blend with adverse impact (A), check trust before sizing (B), fix the instant-side fallback.
-2. Fetch 28 days of history; compute σ, median, MAD, days traded.
-3. Days to sell and return per day (C), shown on each deal.
-4. Best quantity (D), then the multi-item plan (F) and the confidence chip (G).
+Done: A (adverse square-root impact), B (median/MAD outlier test, trust before sizing), C (share of volume,
+days to sell, return per day), D (best size by trying sizes), E (traded on 5 of 7 days), and the instant-trade
+fallback fix. Open: F (spreading the budget over several items) and G (a confidence score per deal).
 
 ## References
 

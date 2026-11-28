@@ -3,6 +3,44 @@
 A running log of the non-obvious design decisions in this project and why they were
 made — not a changelog of what changed, but of why. Newest first.
 
+## 2026-11-28 — Best deals' big number is always the profit; the sort metric gets its own line
+
+**Decision:** the large number on each Best deals card is always the total profit, the same number the
+calculator shows when you open the deal. When sorted by silver per hour or return per day, a bold line under it
+says "Ranked by …" with that value. This replaces the 2026-11-27 decision to make the big number follow the sort.
+
+**Why:** sorted by hour, a same-city deal showed 8,002,761 in big type (its silver per hour, from 2.0M profit
+over 15 minutes), and "Open in calculator" showed +2,000,690. Both were right, but it read as two different
+profits. Keeping profit big and naming the ranking value right under it keeps the order readable, which was
+the reason for the earlier decision.
+
+## 2026-11-28 — No price impact model: batches are capped by your share of the market instead
+
+**Decision:** removed the square-root impact (`marketImpact()`), the volatility it used (`sigma` in
+`mergeHistory()`), the qty argument that threaded batch size into `quote()`, `pick()` and `unit()`, and Best
+deals' search over batch sizes. A batch is priced at the live order whatever its size, and sized to
+min(budget, share × daily volume × days you wait), then shrunk if Pork Pies and Travel Planners push it over
+the budget.
+
+**Why:** the backtest (docs/STUDY.md §4) found no sign of impact in daily data (ρ = 0.02 between a day's volume
+and its price move), while at the batch cap the model took a 4.1% median haircut per side, more than the
+anchor's own error. Its volatility input was the stdev of daily log changes, which one odd day inflated 3× or
+more in 11% of observations; that is what made a Pine Planks buy 25% dearer. The volume cap already keeps
+batches under half the real market 96.5% of the time. Without impact, profit grows with size, so the size
+search had nothing left to find, and the calculator and Best deals price the same quantity the same way.
+
+## 2026-11-28 — Prices are judged and capped against the 7-day average, not the 28-day median
+
+**Decision:** `inLine()` centres its band on the 7-day average (the width still comes from the 28-day MAD,
+never under ±10%), the Safe basis replaces an untrusted price with the 7-day average, and a sell order starts
+no higher than max(7-day average, top buy order).
+
+**Why:** the backtest on six months of history (docs/STUDY.md) found the 28-day median the worst anchor tested:
+4.1% median error against 3.3% for the 7-day average, and after a ±10% move it is off by ~10% toward the old
+price, which is the Cedar Planks case. Centred on the median, the trust test rejected about one real price in
+five after a move; on the 7-day average, 12–14%, with the same 4.5% in calm markets. The last day's price is
+slightly more accurate on average but overshoots after a jump (+6% bias); the 7-day average stays near zero.
+
 ## 2026-11-28 — The sell-order cap never goes below the top buy order
 
 **Decision:** a sell order starts from the lower of the live ask and max(28-day median, top buy order), using the

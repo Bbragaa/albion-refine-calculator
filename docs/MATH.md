@@ -3,6 +3,7 @@
 Every number the calculator shows, how it is computed, and why. Part 1 is what the code does today
 (`src/core/calc.ts`, `src/core/deals.ts`). Part 2 is the improvement plan for Best deals, with the
 reasoning from other markets. Formulas use plain notation; each section ends with the code that runs it.
+Which of these pricing pieces six months of market history actually supports is tested in [STUDY.md](STUDY.md).
 
 ---
 
@@ -138,21 +139,23 @@ For one item, city and side (you buy / you sell):
 3. **No live order:** if you place your own order, use the 7-day average (`avgFallback`); an instant trade
    with nobody on the other side has no price at all.
 4. **Trust**, decided on the price as read, before any size adjustment (`inLine()`): within
-   `max(3 × 1.4826 × MAD, 10% × median)` of the 28-day median daily price. 1.4826 × MAD estimates a standard
-   deviation, so this is "within 3 standard deviations", but robust to odd days. With the Safe basis an
-   untrusted price is replaced by the median.
-5. **A sell order starts no higher than the 28-day median** (`capped`). The lowest ask is only where the
+   `max(3 × 1.4826 × MAD, 10% × avg7)` of the 7-day average price, MAD being that of the 28-day daily prices.
+   1.4826 × MAD estimates a standard deviation, so this is "within 3 standard deviations", but robust to odd
+   days. The band is centred on the 7-day average, not the 28-day median, because the median lags a market
+   that has moved (docs/STUDY.md §2). With the Safe basis an untrusted price is replaced by the 7-day average.
+5. **A sell order starts no higher than the 7-day average** (`capped`). The lowest ask is only where the
    cheapest seller is waiting, not where the item trades; on a volatile item it can pass step 4 and still sit
-   well above the trades. The cap is never below the top buy order, when that order is in line with the
-   history: you could sell to it right now, and a bid above the median means the price has moved up. Instant
-   sales (to buy orders) are not capped.
-6. **Batch size moves the price against you** (`marketImpact()`, square-root law, Part 2 A):
-   `impact = σ × sqrt(q / dailyVolume)`, capped at 50%; buying pays `p × (1 + impact)`, selling gets
-   `p × (1 − impact)`. σ is the item's daily volatility (6% when unknown); no trades this week means the cap.
+   well above the trades. The 7-day average is the anchor with the least bias after a move (docs/STUDY.md §1).
+   The cap is never below the top buy order, when that order is in line: you could sell to it right now.
+   Instant sales (to buy orders) are not capped.
+
+Batch size doesn't move the price. A square-root impact model was tried (Part 2 A) and dropped: daily history
+shows no sign of it, and its volatility input blew up on single odd days (docs/STUDY.md §4). Big batches are
+handled by sizing instead: never more than your share of what the market trades (§11).
 
 History behind it (`mergeHistory()`): 28 days, summed over qualities per day. Kept per item and city:
-units per day and average price (last 7 full days), days traded (of 7), median and MAD of daily prices and
-σ = standard deviation of `ln(price_d / price_{d−1})` (last 28 days).
+units per day and average price (last 7 full days), days traded (of 7), and median and MAD of daily prices
+(last 28 days).
 
 ### 10. Hauling
 
@@ -178,10 +181,9 @@ Harvester backpack: raw of that type, up to its tier, weighs 30% less. Weights c
 For every recipe, refining in its bonus city, try every buy city × sell city on the ring (25 routes). Skip
 routes with an untrusted price, or an output market that traded on fewer than 5 of the last 7 days (also the
 inputs when you buy with buy orders). The most you could sell is `qmax = min(affordable, share × dailyVolume ×
-daysYouWait)`; sizes from 100% down to 5% of `qmax` are tried and the one with the highest total profit wins
-(Part 2 D). Pork Pies and Travel Planner costs are subtracted. Each size is priced at its own size and, if that
-plus pies and Travel Planners costs more than your budget, shrunk in proportion until it fits (`withinBudget()`). Each recipe keeps its best route, ranked by total
-profit, silver per hour = profit / (0.25 h + hauling hours), or return per day:
+daysYouWait)`, and the batch is that big. Pork Pies and Travel Planner costs are subtracted; if they push the
+batch over your budget, it is shrunk in proportion until it fits (`withinBudget()`). Each recipe keeps its best
+route, ranked by total profit, silver per hour = profit / (0.25 h + hauling hours), or return per day:
 
 ```
 days to sell = qty / (share × dailyVolume)        days to fill buy orders: the same, on the inputs
@@ -219,6 +221,8 @@ the cost of trading a large order with the square-root impact law. Retail measur
 money tied up in stock (GMROI) and how fast stock sells (sell-through).
 
 ### A. Price impact that always goes against you
+
+*Implemented, then dropped after the backtest (docs/STUDY.md §4): kept here as the reasoning that was tested.*
 
 Start from the live price you would actually hit (the touch) and move it **adversely**:
 
@@ -263,6 +267,8 @@ A 40% margin that takes 10 days to sell earns less per day than a 10% margin tha
 
 ### D. The best quantity, not the biggest one
 
+*Only meaningful with A; dropped with it.*
+
 With impact, profit is no longer linear in q. Let `m` = margin per unit at small size and
 `c` = how fast impact eats it (`c ≈ Y × σ × (ask + bid) / sqrt(V)` combining both sides):
 
@@ -293,9 +299,10 @@ low next to the profit, and optionally rank by `profit × confidence`.
 
 ### H. Status
 
-Done: A (adverse square-root impact), B (median/MAD outlier test, trust before sizing), C (share of volume,
-days to sell, return per day), D (best size by trying sizes), E (traded on 5 of 7 days), and the instant-trade
-fallback fix. Open: F (spreading the budget over several items) and G (a confidence score per deal).
+Done: B (outlier test, now centred on the 7-day average), C (share of volume, days to sell, return per day),
+E (traded on 5 of 7 days), and the instant-trade fallback fix. Tried and dropped after the backtest
+(docs/STUDY.md): A (square-root impact) and D (best size under impact). Open: F (spreading the budget over
+several items) and G (a confidence score per deal).
 
 ## References
 

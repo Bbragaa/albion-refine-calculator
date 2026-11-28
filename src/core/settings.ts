@@ -10,7 +10,7 @@ export interface Settings {
   dailyRes: ResKey;              // which resource line the daily bonus is for
   buyMode: 'direct' | 'order';   // instant buy from sell orders, or place buy orders (+2.5%)
   sellMode: 'order' | 'direct';  // place sell orders (+2.5% setup), or sell instantly into buy orders
-  basis: 'live' | 'safe';        // safe: a live order out of line with the 28-day history is replaced by the median
+  basis: 'live' | 'safe';        // safe: a live order out of line with its recent prices is replaced by the 7-day average
   fees: Record<string, number>;  // station usage fee per city, silver per 100 nutrition
   budget: number;
   minMargin: number;             // % margin a buy order must keep in "Buy here"

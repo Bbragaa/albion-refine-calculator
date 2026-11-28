@@ -14,7 +14,6 @@ export interface VolumePoint {
   days?: number;    // how many of the last 7 days had any trade
   median?: number;  // median of the daily average prices, last 28 days: one odd day can't move it
   mad?: number;     // median absolute deviation of those daily prices: what "normal" variation looks like
-  sigma?: number;   // daily volatility: standard deviation of day-to-day log price changes, last 28 days
 }
 
 export const HISTORY_DAYS = 28;
@@ -91,13 +90,9 @@ export function mergeHistory(m: Market, rows: HistoryRow[], now = Date.now()) {
     const week = series.filter(x => x.d >= from7);
     const n7 = week.reduce((a, x) => a + x.n, 0), sum7 = week.reduce((a, x) => a + x.n * x.p, 0);
     const prices = series.map(x => x.p), med = median(prices);
-    const changes = series.slice(1).map((x, i) => Math.log(x.p / series[i].p));
-    const mean = changes.reduce((a, x) => a + x, 0) / (changes.length || 1);
-    const sigma = changes.length >= 3 ? Math.sqrt(changes.reduce((a, x) => a + (x - mean) ** 2, 0) / (changes.length - 1)) : 0;
     (m.volume[id] ??= {})[city] = {
       perDay: Math.round(n7 / 7), avg: n7 ? Math.round(sum7 / n7) : 0, days: week.length,
       median: Math.round(med), mad: Math.round(median(prices.map(p => Math.abs(p - med))) * 10) / 10,
-      sigma: Math.round(sigma * 1e4) / 1e4,
     };
   }
 }

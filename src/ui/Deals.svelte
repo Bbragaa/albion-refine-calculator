@@ -28,14 +28,16 @@
 <div class="cards">
   {#each shown as d, i (d.u.r.out + d.u.r.raw)}
     {@const r = d.u.r}
-    {@const byHour = ui.dealSort === 'hour'}
-    {@const byDay = ui.dealSort === 'day'}
-    {@const big = byHour ? d.perHour : byDay ? d.time.perDay : d.profit}
     <article class="card deal">
       <div class="deal-top"><span class="rank">#{i + 1}</span><span>{tierLabel(r.t, r.e)}</span></div>
       <h3>{nameOf(r.out, ui.lang)}{r.amount > 1 ? ` ← ${nameOf(r.raw, ui.lang)}` : ''}</h3>
-      <div class="eyebrow">{t(byHour ? 'perHour' : byDay ? 'perDayReturn' : 'totalProfit')}</div>
-      <div class="deal-profit {tone(big)}">{byDay ? pct(big) : money(big)}</div>
+      <div class="eyebrow">{t('totalProfit')}</div>
+      <div class="deal-profit {tone(d.profit)}">{money(d.profit)}</div>
+      {#if ui.dealSort !== 'profit'}
+        <div class="hint"><b>{t('rankedBy', ui.dealSort === 'hour'
+          ? { what: t('perHour'), v: money(d.perHour) }
+          : { what: t('perDayReturn'), v: pct(d.time.perDay) })}</b></div>
+      {/if}
       <div class="hint">{t('onInvested', { inv: money(d.invest), roi: pct(d.profit / d.invest) })}</div>
       <div class="hint">{t('dailyVolume', { vol: money(d.u.out.perDay), city: d.u.out.city })}</div>
       <div class="hint">{t('cycle', { days: one(d.time.days), sell: one(d.time.sellDays), r: pct(d.time.perDay) })}</div>

@@ -284,6 +284,24 @@ describe('time to sell', () => {
     expect(deal.b.qty).toBe(450);                       // 15% × 1,000 a day × 3 days
     expect(deal.time.sellDays).toBeCloseTo(3, 6);
     expect(deal.time.buyDays).toBe(0);                  // instant buy
-    expect(deal.time.perDay).toBeCloseTo(deal.profit / deal.invest / deal.time.days, 9);
+    expect(deal.time.perDay).toBeCloseTo(deal.profit / 10_000_000 / Math.max(deal.time.days, 1), 9);   // over all your silver
+  });
+});
+
+describe('best batch size', () => {
+  it('stops short of the most you could sell when impact eats the margin', () => {
+    // thin, volatile output market: 1,000/day at 40% daily volatility; margin ~25% at small size
+    const c = ctx(
+      { T4_ORE: { Thetford: pp(100) }, T3_METALBAR: { Thetford: pp(100) }, T4_METALBAR: { Thetford: pp(330) } },
+      { budget: 100_000_000, share: 100, maxDays: 10, focus: false },
+      {
+        T4_ORE: { Thetford: { perDay: 1e6, avg: 100 } },
+        T3_METALBAR: { Thetford: { perDay: 1e6, avg: 100 } },
+        T4_METALBAR: { Thetford: { perDay: 1000, avg: 330, sigma: 0.4 } },
+      },
+    );
+    const [deal] = bestDeals(c, 'profit', 1);
+    expect(deal.b.qty).toBeLessThan(10000);              // could sell 10,000, but impact makes that a loss
+    expect(deal.profit).toBeGreaterThan(0);
   });
 });

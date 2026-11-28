@@ -3,6 +3,19 @@
 A running log of the non-obvious design decisions in this project and why they were
 made — not a changelog of what changed, but of why. Newest first.
 
+## 2026-11-28 — Best deals picks the batch size that earns the most, and return per day counts all your silver
+
+**Decision:** for each route, `bestDeals()` tries batch sizes from 100% down to 5% of the most you could sell
+and keeps the one with the highest total profit; the chosen sort (profit, hour or day) only orders recipes.
+Return per day is profit ÷ max(invested, budget) ÷ max(cycle days, 1).
+
+**Why:** once price impact is modeled, profit as a function of size is a hill: past some size each extra unit
+costs more than it earns (with impact `c·q^1.5` against margin `m·q`, the peak is at `q* = (2m/3c)²`). Trying a
+handful of sizes finds the top without a solver and costs ~50 ms for the whole map. The size is chosen by total
+profit because choosing it by return per day always shrinks the batch toward nothing. For the same reason, return
+per day uses all your silver (what a small deal leaves idle earns nothing) and at least one day (capital isn't
+redeployed every few minutes); without those two floors a 15-minute deal showed 1,690% a day on real prices.
+
 ## 2026-11-28 — Batches sized to your share of the market, with time to sell and return per day
 
 **Decision:** two settings, `share` (your % of an item's daily trading, default 15) and `maxDays` (days you'll

@@ -91,16 +91,20 @@ describe('hauling', () => {
 });
 
 describe('price falls back to the 7-day average', () => {
-  it('uses the average when there is no live order to read on that side', () => {
-    const c = ctx(
-      { T3_METALBAR: { Thetford: pp(0, 0) } },
-      {},
-      { T3_METALBAR: { Thetford: { perDay: 500, avg: 245 } } },
-    );
-    const q = quote(c, 'T3_METALBAR', 'Thetford', 'buy');
+  const noOrders = (s: Partial<Settings>) => ctx(
+    { T3_METALBAR: { Thetford: pp(0, 0) } },
+    s,
+    { T3_METALBAR: { Thetford: { perDay: 500, avg: 245 } } },
+  );
+  it('uses the average when you place your own order and nobody else has one', () => {
+    const q = quote(noOrders({ buyMode: 'order' }), 'T3_METALBAR', 'Thetford', 'buy');
     expect(q?.p).toBe(245);
     expect(q?.avgFallback).toBe(true);
     expect(q?.missing).toBeUndefined();
+  });
+  it('has no price for an instant trade when the other side has no orders', () => {
+    expect(quote(noOrders({ buyMode: 'direct' }), 'T3_METALBAR', 'Thetford', 'buy')).toBeNull();
+    expect(quote(noOrders({ sellMode: 'direct' }), 'T3_METALBAR', 'Thetford', 'sell')).toBeNull();
   });
   it('still reports missing when there is no price and no average either', () => {
     expect(quote(ctx({}), 'T3_METALBAR', 'Thetford', 'buy')).toBeNull();

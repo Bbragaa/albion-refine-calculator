@@ -3,6 +3,16 @@
 A running log of the non-obvious design decisions in this project and why they were
 made — not a changelog of what changed, but of why. Newest first.
 
+## 2026-11-28 — No average-price fallback for instant trades
+
+**Decision:** `quote()` only falls back to the 7-day average when you place your own order (buy order or
+sell order). An instant buy with no sell orders, or an instant sale with no buy orders, has no price.
+
+**Why:** the fallback exists because buy orders are often missing from the snapshot. That is fine when
+*you* post the order: the average is a fair guess at where it fills. But an instant trade needs someone on
+the other side; with nobody there it cannot happen at all, at any price. On the Americas snapshot 29% of
+item-city pairs had no buy order, so instant-sell deals were being priced against orders that don't exist.
+
 ## 2026-11-27 — Best deals' big number follows the active sort
 
 **Decision:** the large, colored number on each Best deals card shows total profit

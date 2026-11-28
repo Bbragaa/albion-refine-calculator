@@ -45,8 +45,10 @@ export function quote(ctx: Ctx, id: string, city: string, side: Side, qty?: numb
     const ts = anchor === raw && ratio === 0 ? rawTs : null;   // ts means "this exact number was seen live at this time"
     return { ...base, p, ts };
   }
-  // no live order to read right now (common for buy orders specifically): the 7-day average beats giving up
-  if (base.avg > 0) return { ...base, p: base.avg, ts: null, avgFallback: true };
+  // no live order to read right now (common for buy orders specifically): when you place your own order,
+  // the 7-day average is a fair guess at where it fills; an instant trade has nothing to trade against
+  const instant = side === 'buy' ? ctx.s.buyMode === 'direct' : ctx.s.sellMode === 'direct';
+  if (!instant && base.avg > 0) return { ...base, p: base.avg, ts: null, avgFallback: true };
   return null;
 }
 

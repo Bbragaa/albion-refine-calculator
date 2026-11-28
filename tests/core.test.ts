@@ -344,4 +344,16 @@ describe('sell orders start no higher than where the item trades', () => {
     expect(q.p).toBe(6500);
     expect(q.capped).toBeUndefined();
   });
+  // the Cedar Planks case: someone pays 1,701 right now, above the 28-day median of 1,549
+  const cedar = (bid: number) => quote(ctx(
+    { T5_PLANKS: { 'Fort Sterling': pp(1770, bid) } }, { sellMode: 'order' },
+    { T5_PLANKS: { 'Fort Sterling': { perDay: 26000, avg: 1534, days: 7, median: 1549, mad: 60, sigma: 0.08 } } },
+  ), 'T5_PLANKS', 'Fort Sterling', 'sell')!;
+  it('never caps a sell order below the top buy order', () => {
+    expect(cedar(1701).p).toBe(1701);
+    expect(cedar(1701).capped).toBe(true);
+  });
+  it('ignores a buy order that is out of line with the history', () => {
+    expect(cedar(5000).p).toBe(1549);
+  });
 });

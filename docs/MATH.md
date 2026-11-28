@@ -144,7 +144,9 @@ For one item, city and side (you buy / you sell):
    untrusted price is replaced by the median.
 5. **A sell order starts no higher than the 28-day median** (`capped`). The lowest ask is only where the
    cheapest seller is waiting, not where the item trades; on a volatile item it can pass step 4 and still sit
-   well above the trades. Instant sales (to buy orders) are not capped.
+   well above the trades. The cap is never below the top buy order, when that order is in line with the
+   history: you could sell to it right now, and a bid above the median means the price has moved up. Instant
+   sales (to buy orders) are not capped.
 6. **Batch size moves the price against you** (`marketImpact()`, square-root law, Part 2 A):
    `impact = σ × sqrt(q / dailyVolume)`, capped at 50%; buying pays `p × (1 + impact)`, selling gets
    `p × (1 − impact)`. σ is the item's daily volatility (6% when unknown); no trades this week means the cap.

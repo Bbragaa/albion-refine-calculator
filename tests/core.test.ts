@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { findRecipe, steps } from '../src/core/game.ts';
 import { batch, breakEven, haul, haulWith, quote, trustworthy, unit, type Ctx } from '../src/core/calc.ts';
 import { bestDeals, buyHere } from '../src/core/deals.ts';
-import { emptyMarket, type Market, type PricePoint } from '../src/core/market.ts';
+import { emptyMarket, mergeHistory, type Market, type PricePoint } from '../src/core/market.ts';
 import { DEFAULT_SETTINGS, type Settings } from '../src/core/settings.ts';
 
 const now = Math.round(Date.now() / 60000);
@@ -216,5 +216,33 @@ describe('buy here', () => {
     expect(idea.u.r.out).toBe('T3_CLOTH');
     expect(idea.b.qty).toBe(10);     // capped by the thin 10/day output market
     expect(idea.u.out.p).toBe(200);  // not 160: that qty is a full day of this market, so it saturates to the average
+  });
+});
+
+describe('market history', () => {
+  const now = Date.parse('2026-11-28T12:00:00Z');
+  const day = (d: string, item_count: number, avg_price: number) => ({ timestamp: d + 'T00:00:00', item_count, avg_price });
+  const rows = [
+    { item_id: 'T4_ORE', location: 'Thetford', data: [
+      day('2026-10-01', 50, 90),                                              // older than 28 days: ignored
+      day('2026-11-20', 1, 1000),                                             // one odd day
+      ...['21', '22', '23', '24', '25', '26', '27'].map(d => day('2026-11-' + d, 10, 100)),
+      day('2026-11-28', 99, 500),                                             // today is partial: ignored
+    ] },
+    { item_id: 'T4_ORE', location: 'Thetford', data: [day('2026-11-27', 10, 120)] },   // another quality, same day
+  ];
+  const m = emptyMarket();
+  mergeHistory(m, rows, now);
+  const v = m.volume.T4_ORE.Thetford;
+
+  it('sums qualities per day and keeps only full days in range', () => {
+    expect(v.perDay).toBe(11);      // (6 × 10 + 20) / 7
+    expect(v.avg).toBe(103);        // (6 × 10 × 100 + 20 × 110) / 80 = 102.5
+    expect(v.days).toBe(7);
+  });
+  it('shrugs off one odd day in the median, but not in the volatility', () => {
+    expect(v.median).toBe(100);
+    expect(v.mad).toBe(0);
+    expect(v.sigma).toBeGreaterThan(0.5);
   });
 });

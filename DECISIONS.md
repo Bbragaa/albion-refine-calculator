@@ -3,6 +3,19 @@
 A running log of the non-obvious design decisions in this project and why they were
 made — not a changelog of what changed, but of why. Newest first.
 
+## 2026-11-28 — 28 days of history, summarized with robust statistics
+
+**Decision:** the history request covers 28 days. `mergeHistory()` (`src/core/market.ts`) sums each day
+across qualities, then stores, per item and city: units per day and average price over the last 7 full days
+(as before), how many of those 7 days had trades, and over 28 days the median daily price, its median
+absolute deviation (MAD), and the daily volatility (standard deviation of day-to-day log price changes).
+
+**Why:** a 7-day mean is easy to drag with one odd day, and says nothing about how much a price normally
+moves or how regularly the item trades. The median and MAD give an outlier test that adapts to each item;
+volatility is what the square-root impact model needs; days traded separates "sells every day" from
+"10,000 once, then nothing". Rows for different qualities of the same item used to overwrite each other;
+they're summed now. The new fields are optional because prices cached by older versions don't have them.
+
 ## 2026-11-28 — Trust is decided on the price as read, before batch sizing
 
 **Decision:** `quote()` records `trusted` from the live price it read (within ±30% of its 7-day average),

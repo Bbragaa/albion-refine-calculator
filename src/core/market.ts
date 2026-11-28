@@ -6,8 +6,18 @@ export const SERVERS: Server[] = ['west', 'europe', 'east'];
 
 /** Lowest sell order and highest buy order, each with the time it was seen (epoch minutes). */
 export interface PricePoint { sell: number; sellTs: number; buy: number; buyTs: number }
-/** Units traded per day and their average price, over the last 7 full days. */
-export interface VolumePoint { perDay: number; avg: number }
+/** What the market history says about one item in one city. Today is partial, so it's always left out. */
+export interface VolumePoint {
+  perDay: number;   // units traded per day, last 7 full days
+  avg: number;      // volume-weighted average price, last 7 full days
+  // optional: prices cached by earlier versions don't have them
+  days?: number;    // how many of the last 7 days had any trade
+  median?: number;  // median of the daily average prices, last 28 days: one odd day can't move it
+  mad?: number;     // median absolute deviation of those daily prices: what "normal" variation looks like
+  sigma?: number;   // daily volatility: standard deviation of day-to-day log price changes, last 28 days
+}
+
+export const HISTORY_DAYS = 28;
 
 export interface Market {
   at: number;   // when it was fetched, epoch ms (0 = never)
@@ -24,7 +34,7 @@ const day = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 export const pricesUrl = (server: Server, ids: string[], cities: string[]) =>
   `${host(server)}prices/${ids.join(',')}.json?locations=${loc(cities)}&qualities=1`;
 export const historyUrl = (server: Server, ids: string[], cities: string[], now = Date.now()) =>
-  `${host(server)}history/${ids.join(',')}.json?locations=${loc(cities)}&time-scale=24&date=${day(now - 7 * 864e5)}&end_date=${day(now + 864e5)}`;
+  `${host(server)}history/${ids.join(',')}.json?locations=${loc(cities)}&time-scale=24&date=${day(now - HISTORY_DAYS * 864e5)}&end_date=${day(now + 864e5)}`;
 
 /** Split item ids so each request URL stays well under common server limits. */
 export function chunkIds(ids: string[], maxChars = 2500): string[][] {
@@ -53,16 +63,42 @@ export function mergePrices(m: Market, rows: PriceRow[]) {
   }
 }
 
-/** Keeps the last 7 full days (today is partial, so it's left out). */
+const median = (xs: number[]) => {
+  const s = [...xs].sort((a, b) => a - b), i = s.length >> 1;
+  return s.length ? (s.length % 2 ? s[i] : (s[i - 1] + s[i]) / 2) : 0;
+};
+
+/** Daily trades (summed over qualities) → the VolumePoint stats for each item and city. */
 export function mergeHistory(m: Market, rows: HistoryRow[], now = Date.now()) {
-  const from = day(now - 7 * 864e5), today = day(now);
+  const today = day(now), from7 = day(now - 7 * 864e5), from28 = day(now - HISTORY_DAYS * 864e5);
+  const daily = new Map<string, Map<string, { n: number; sum: number }>>();   // "item|city" → date → trades
   for (const r of rows) {
-    let n = 0, sum = 0;
+    const key = r.item_id + '|' + r.location;
+    const days = daily.get(key) ?? new Map();
+    daily.set(key, days);
     for (const p of r.data) {
       const d = p.timestamp.slice(0, 10);
-      if (d >= from && d < today) { n += p.item_count; sum += p.item_count * p.avg_price; }
+      if (d < from28 || d >= today || !p.item_count) continue;
+      const x = days.get(d) ?? { n: 0, sum: 0 };
+      x.n += p.item_count; x.sum += p.item_count * p.avg_price;
+      days.set(d, x);
     }
-    if (n) (m.volume[r.item_id] ??= {})[r.location] = { perDay: Math.round(n / 7), avg: Math.round(sum / n) };
+  }
+  for (const [key, days] of daily) {
+    if (!days.size) continue;
+    const [id, city] = key.split('|');
+    const series = [...days].sort(([a], [b]) => a.localeCompare(b)).map(([d, x]) => ({ d, n: x.n, p: x.sum / x.n }));
+    const week = series.filter(x => x.d >= from7);
+    const n7 = week.reduce((a, x) => a + x.n, 0), sum7 = week.reduce((a, x) => a + x.n * x.p, 0);
+    const prices = series.map(x => x.p), med = median(prices);
+    const changes = series.slice(1).map((x, i) => Math.log(x.p / series[i].p));
+    const mean = changes.reduce((a, x) => a + x, 0) / (changes.length || 1);
+    const sigma = changes.length >= 3 ? Math.sqrt(changes.reduce((a, x) => a + (x - mean) ** 2, 0) / (changes.length - 1)) : 0;
+    (m.volume[id] ??= {})[city] = {
+      perDay: Math.round(n7 / 7), avg: n7 ? Math.round(sum7 / n7) : 0, days: week.length,
+      median: Math.round(med), mad: Math.round(median(prices.map(p => Math.abs(p - med))) * 10) / 10,
+      sigma: Math.round(sigma * 1e4) / 1e4,
+    };
   }
 }
 

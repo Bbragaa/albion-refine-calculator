@@ -14,6 +14,7 @@ export interface Quote {
   perDay: number; avg: number;  // 7-day sales volume and average price in that city
   manual?: boolean; missing?: boolean;
   avgFallback?: boolean;        // no live order to read right now; p is the 7-day average instead
+  trusted?: boolean;            // the price as read, before any batch-size adjustment, looks like the real market
 }
 
 export const BEST = 'best';
@@ -43,12 +44,13 @@ export function quote(ctx: Ctx, id: string, city: string, side: Side, qty?: numb
     const ratio = qty !== undefined && base.perDay > 0 ? Math.min(qty / base.perDay, 1) : 0;
     const p = anchor + ratio * (base.avg - anchor);
     const ts = anchor === raw && ratio === 0 ? rawTs : null;   // ts means "this exact number was seen live at this time"
-    return { ...base, p, ts };
+    // trust is a property of the price you read, decided before sizing: an adjusted price must not vouch for itself
+    return { ...base, p, ts, trusted: rawTrustworthy };
   }
   // no live order to read right now (common for buy orders specifically): when you place your own order,
   // the 7-day average is a fair guess at where it fills; an instant trade has nothing to trade against
   const instant = side === 'buy' ? ctx.s.buyMode === 'direct' : ctx.s.sellMode === 'direct';
-  if (!instant && base.avg > 0) return { ...base, p: base.avg, ts: null, avgFallback: true };
+  if (!instant && base.avg > 0) return { ...base, p: base.avg, ts: null, avgFallback: true, trusted: base.perDay > 0 };
   return null;
 }
 
@@ -63,8 +65,8 @@ export function pick(ctx: Ctx, id: string, city: string, side: Side, qty?: numbe
   return best ?? none(id, RING[0], side);
 }
 
-/** A price within 30% of its 7-day average (or one you typed). Anything else is stale or spiking. */
-export const trustworthy = (q: Quote) => !!q.manual || (q.avg > 0 && Math.abs(q.p / q.avg - 1) <= 0.3);
+/** A price you typed, or one that looked like the real market when it was read (see quote()). */
+export const trustworthy = (q: Quote) => !!q.manual || !!q.trusted;
 
 /** Per-unit economics of one recipe. */
 export interface Unit {

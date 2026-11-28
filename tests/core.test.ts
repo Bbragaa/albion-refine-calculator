@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { findRecipe, steps } from '../src/core/game.ts';
-import { batch, breakEven, haul, haulWith, quote, unit, type Ctx } from '../src/core/calc.ts';
+import { batch, breakEven, haul, haulWith, quote, trustworthy, unit, type Ctx } from '../src/core/calc.ts';
 import { bestDeals, buyHere } from '../src/core/deals.ts';
 import { emptyMarket, type Market, type PricePoint } from '../src/core/market.ts';
 import { DEFAULT_SETTINGS, type Settings } from '../src/core/settings.ts';
@@ -139,6 +139,13 @@ describe('big-batch pricing: size and trust are independent', () => {
     expect(quote({ ...c, s: { ...c.s, basis: 'live' } }, 'T4_ORE', 'Thetford', 'buy', 5000)?.p).toBe(100);
   });
 
+  it('keeps an outlier untrusted however big the batch, even once it is priced at the average', () => {
+    const c = marketOf(50, 100, 1000);   // live price 50% off its average
+    const q = quote({ ...c, s: { ...c.s, basis: 'live' } }, 'T4_ORE', 'Thetford', 'buy', 1000);
+    expect(q?.p).toBe(100);
+    expect(trustworthy(q!)).toBe(false);
+  });
+
   it('blends proportionally at half a day of volume', () => {
     const c = marketOf(100, 200, 1000);   // trustworthy-or-not doesn't matter here since the batch itself drives it
     expect(quote(c, 'T4_ORE', 'Thetford', 'buy', 500)?.p).toBeCloseTo(150, 1);
@@ -166,7 +173,7 @@ describe('big-batch pricing: size and trust are independent', () => {
 describe('best deals re-quotes at the real batch size', () => {
   it('does not let the seed price used to size the batch leak into the final deal', () => {
     const c = ctx(
-      { T4_ORE: { Thetford: pp(50) }, T3_METALBAR: { Thetford: pp(100) }, T4_METALBAR: { Thetford: pp(1000) } },
+      { T4_ORE: { Thetford: pp(250) }, T3_METALBAR: { Thetford: pp(100) }, T4_METALBAR: { Thetford: pp(1000) } },
       { budget: 1_000_000, basis: 'live' },
       {
         T4_ORE: { Thetford: { perDay: 1, avg: 300 } },         // perDay of 1: any real batch saturates to the average
@@ -176,7 +183,7 @@ describe('best deals re-quotes at the real batch size', () => {
     );
     const [deal] = bestDeals(c, 'profit', 1);
     expect(deal).toBeDefined();
-    expect(deal.u.raw.p).toBe(300);   // not 50: the seed only sized the batch, the final quote re-priced it
+    expect(deal.u.raw.p).toBe(300);   // not 250: the seed only sized the batch, the final quote re-priced it
   });
 });
 

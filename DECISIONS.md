@@ -3,6 +3,16 @@
 A running log of the non-obvious design decisions in this project and why they were
 made — not a changelog of what changed, but of why. Newest first.
 
+## 2026-11-28 — Trust is decided on the price as read, before batch sizing
+
+**Decision:** `quote()` records `trusted` from the live price it read (within ±30% of its 7-day average),
+before any batch-size adjustment; `trustworthy()` just reads that flag. A history-backed average fallback is
+trusted when the item actually trades there.
+
+**Why:** `trustworthy()` used to test the final, size-adjusted price. A batch the size of a day's volume is
+priced at the average, and the average always passes a test against itself, so the bigger the batch, the
+easier an outlier slipped through the filter. An adjusted price must not vouch for itself.
+
 ## 2026-11-28 — No average-price fallback for instant trades
 
 **Decision:** `quote()` only falls back to the 7-day average when you place your own order (buy order or

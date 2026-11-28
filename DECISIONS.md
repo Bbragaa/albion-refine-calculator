@@ -15,7 +15,7 @@ had an ask of 8,449 against a median trade of 7,204 and ranked first by return p
 371k instead of 622k and drops to second (34.4%); deals whose ask was already below the median don't change. This
 was chosen over a per-deal confidence score (MATH.md Part 2 G) as the simpler fix; the score is still open.
 
-## 2026-11-28 — Only markets that trade on most days
+## 2026-11-27 — Only markets that trade on most days
 
 **Decision:** Best deals skips a route whose output market traded on fewer than 5 of the last 7 days
 (`steady()`, `MIN_DAYS`, `src/core/calc.ts`), and also its raw and lower-tier markets when you buy with buy
@@ -27,7 +27,7 @@ filter by how often an item trades for the same reason. On the Americas snapshot
 pairs traded all 7 days and 330 traded on fewer than 5; a deal in those depends on a buyer who may not come.
 Prices cached by older versions have no day count and are treated as steady rather than dropped.
 
-## 2026-11-28 — Best deals picks the batch size that earns the most, and return per day counts all your silver
+## 2026-11-27 — Best deals picks the batch size that earns the most, and return per day counts all your silver
 
 **Decision:** for each route, `bestDeals()` tries batch sizes from 100% down to 5% of the most you could sell
 and keeps the one with the highest total profit; the chosen sort (profit, hour or day) only orders recipes.
@@ -40,7 +40,7 @@ profit because choosing it by return per day always shrinks the batch toward not
 per day uses all your silver (what a small deal leaves idle earns nothing) and at least one day (capital isn't
 redeployed every few minutes); without those two floors a 15-minute deal showed 1,690% a day on real prices.
 
-## 2026-11-28 — Batches sized to your share of the market, with time to sell and return per day
+## 2026-11-27 — Batches sized to your share of the market, with time to sell and return per day
 
 **Decision:** two settings, `share` (your % of an item's daily trading, default 15) and `maxDays` (days you'll
 wait to sell, default 3). Best deals and Buy here size a batch to at most `share × daily volume × maxDays`
@@ -54,7 +54,7 @@ that takes ten days to sell earns less, per silver per day, than a small one tha
 the same thing as return on inventory investment (GMROI). Showing the days makes "it will never sell" visible
 before you buy.
 
-## 2026-11-28 — Batch size moves the price against you, by the square-root law
+## 2026-11-27 — Batch size moves the price against you, by the square-root law
 
 **Decision:** `quote()` no longer blends big batches toward the 7-day average. It starts from the price you'd
 actually hit and moves it adversely: buying `q` units costs `price × (1 + impact)`, selling earns
@@ -73,7 +73,7 @@ costs twice as much, not four times.
 blend but only toward the average when it's on the adverse side (still uses a two-sided number as if it were
 one side's depth).
 
-## 2026-11-28 — Outliers are judged against each item's own history
+## 2026-11-27 — Outliers are judged against each item's own history
 
 **Decision:** `inLine()` (`src/core/calc.ts`) trusts a live price when it is within 3 robust standard
 deviations (1.4826 × MAD) of the item's 28-day median price there, never tighter than ±10%. Without the
@@ -86,7 +86,7 @@ the price. The adaptive band accepted 80.7% of live asks versus 79.4% for the ol
 strict overall, but it is strict where prices are normally calm, which is exactly where a lone odd order
 stands out. The median is also what Safe should fall back to: one odd day can't move it.
 
-## 2026-11-28 — 28 days of history, summarized with robust statistics
+## 2026-11-27 — 28 days of history, summarized with robust statistics
 
 **Decision:** the history request covers 28 days. `mergeHistory()` (`src/core/market.ts`) sums each day
 across qualities, then stores, per item and city: units per day and average price over the last 7 full days
@@ -99,7 +99,7 @@ volatility is what the square-root impact model needs; days traded separates "se
 "10,000 once, then nothing". Rows for different qualities of the same item used to overwrite each other;
 they're summed now. The new fields are optional because prices cached by older versions don't have them.
 
-## 2026-11-28 — Trust is decided on the price as read, before batch sizing
+## 2026-11-27 — Trust is decided on the price as read, before batch sizing
 
 **Decision:** `quote()` records `trusted` from the live price it read (within ±30% of its 7-day average),
 before any batch-size adjustment; `trustworthy()` just reads that flag. A history-backed average fallback is
@@ -109,7 +109,7 @@ trusted when the item actually trades there.
 priced at the average, and the average always passes a test against itself, so the bigger the batch, the
 easier an outlier slipped through the filter. An adjusted price must not vouch for itself.
 
-## 2026-11-28 — No average-price fallback for instant trades
+## 2026-11-27 — No average-price fallback for instant trades
 
 **Decision:** `quote()` only falls back to the 7-day average when you place your own order (buy order or
 sell order). An instant buy with no sell orders, or an instant sale with no buy orders, has no price.

@@ -3,6 +3,25 @@
 A running log of the non-obvious design decisions in this project and why they were
 made — not a changelog of what changed, but of why. Newest first.
 
+## 2026-11-28 — Batch size moves the price against you, by the square-root law
+
+**Decision:** `quote()` no longer blends big batches toward the 7-day average. It starts from the price you'd
+actually hit and moves it adversely: buying `q` units costs `price × (1 + impact)`, selling earns
+`price × (1 − impact)`, with `impact = σ × √(q / daily volume)` (`marketImpact()`, `src/core/calc.ts`), σ the
+item's daily volatility from 28 days of history (6% when unknown, the market's median), capped at 50%. A batch
+in a market with no trades this week gets the cap.
+
+**Why:** the average mixes trades from both sides of the market; it isn't "the worse price". On the Americas
+snapshot the lowest sell order sat above the 7-day average in 65% of item-city pairs and below it in 31%, so the
+blend made big purchases cheaper and big sell orders pricier — the opposite of what working through an order
+book does. The square-root law is the standard model in finance for the cost of a large order relative to daily
+volume: the first units are nearly free, a day's volume costs about one day's volatility, and four times the size
+costs twice as much, not four times.
+
+**Alternatives considered:** a linear impact (simpler, but overstates the cost of medium batches); keeping the
+blend but only toward the average when it's on the adverse side (still uses a two-sided number as if it were
+one side's depth).
+
 ## 2026-11-28 — Outliers are judged against each item's own history
 
 **Decision:** `inLine()` (`src/core/calc.ts`) trusts a live price when it is within 3 robust standard

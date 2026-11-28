@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { findRecipe, steps } from '../src/core/game.ts';
-import { batch, breakEven, haul, haulWith, inLine, quote, trustworthy, unit, type Ctx } from '../src/core/calc.ts';
+import { MAX_IMPACT, batch, breakEven, haul, haulWith, inLine, marketImpact, quote, trustworthy, unit, type Ctx } from '../src/core/calc.ts';
 import { bestDeals, buyHere } from '../src/core/deals.ts';
 import { emptyMarket, mergeHistory, type Market, type PricePoint } from '../src/core/market.ts';
 import { DEFAULT_SETTINGS, type Settings } from '../src/core/settings.ts';
@@ -111,62 +111,68 @@ describe('price falls back to the 7-day average', () => {
   });
 });
 
-describe('big-batch pricing: size and trust are independent', () => {
-  // default buyMode is 'direct', so a 'buy' quote reads the sell-order price (pp's first argument)
+describe('big-batch pricing: impact always goes against you', () => {
+  // default buyMode is 'direct', so a 'buy' quote reads the sell-order price (pp's first argument);
+  // no sigma in these volume points, so DEFAULT_SIGMA (6% a day) applies
   const marketOf = (live: number, avg: number, perDay: number) => ctx(
     { T4_ORE: { Thetford: pp(live) } },
     {},
     { T4_ORE: { Thetford: { perDay, avg } } },
   );
 
-  it('leaves a trustworthy price alone for a small batch, live or safe', () => {
-    const c = marketOf(105, 100, 10000);   // within 30% of avg: trustworthy
-    expect(quote({ ...c, s: { ...c.s, basis: 'live' } }, 'T4_ORE', 'Thetford', 'buy', 10)?.p).toBeCloseTo(105, 1);
-    expect(quote({ ...c, s: { ...c.s, basis: 'safe' } }, 'T4_ORE', 'Thetford', 'buy', 10)?.p).toBeCloseTo(105, 1);
+  it('barely moves a small batch, live or safe', () => {
+    const c = marketOf(105, 100, 10000);   // in line with its average: trusted
+    expect(quote({ ...c, s: { ...c.s, basis: 'live' } }, 'T4_ORE', 'Thetford', 'buy', 10)?.p).toBeCloseTo(105, 0);
+    expect(quote({ ...c, s: { ...c.s, basis: 'safe' } }, 'T4_ORE', 'Thetford', 'buy', 10)?.p).toBeCloseTo(105, 0);
   });
 
-  it('live trusts an outlier price for a small batch; safe swaps it for the average', () => {
-    const c = marketOf(50, 100, 10000);   // 50% off avg: not trustworthy
-    expect(quote({ ...c, s: { ...c.s, basis: 'live' } }, 'T4_ORE', 'Thetford', 'buy', 10)?.p).toBeCloseTo(50, 1);
-    expect(quote({ ...c, s: { ...c.s, basis: 'safe' } }, 'T4_ORE', 'Thetford', 'buy', 10)?.p).toBeCloseTo(100, 1);
+  it('live trusts an outlier price for a small batch; safe swaps it for the history', () => {
+    const c = marketOf(50, 100, 10000);   // 50% off: not trusted
+    expect(quote({ ...c, s: { ...c.s, basis: 'live' } }, 'T4_ORE', 'Thetford', 'buy', 10)?.p).toBeCloseTo(50, 0);
+    expect(quote({ ...c, s: { ...c.s, basis: 'safe' } }, 'T4_ORE', 'Thetford', 'buy', 10)?.p).toBeCloseTo(100, 0);
   });
 
-  it('a batch the size of a full day of volume converges on the average either way', () => {
-    const c = marketOf(50, 100, 1000);   // outlier live price, but qty == perDay
-    expect(quote({ ...c, s: { ...c.s, basis: 'live' } }, 'T4_ORE', 'Thetford', 'buy', 1000)?.p).toBe(100);
-    expect(quote({ ...c, s: { ...c.s, basis: 'safe' } }, 'T4_ORE', 'Thetford', 'buy', 1000)?.p).toBe(100);
-    // more than a day doesn't push it past the average: there's no data to justify going further
-    expect(quote({ ...c, s: { ...c.s, basis: 'live' } }, 'T4_ORE', 'Thetford', 'buy', 5000)?.p).toBe(100);
+  it('buying a full day of volume costs about one daily volatility more, and 4× that size twice as much', () => {
+    const c = marketOf(100, 100, 1000);
+    expect(quote(c, 'T4_ORE', 'Thetford', 'buy', 1000)?.p).toBeCloseTo(106, 6);
+    expect(quote(c, 'T4_ORE', 'Thetford', 'buy', 4000)?.p).toBeCloseTo(112, 6);
   });
 
-  it('keeps an outlier untrusted however big the batch, even once it is priced at the average', () => {
-    const c = marketOf(50, 100, 1000);   // live price 50% off its average
+  it('selling more lowers the price, never raises it, even when the average is higher', () => {
+    const c = marketOf(100, 200, 1000);   // the old blend toward the average would have priced this at 150
+    expect(quote(c, 'T4_ORE', 'Thetford', 'sell', 1000)?.p).toBeCloseTo(94, 6);
+    expect(quote(c, 'T4_ORE', 'Thetford', 'buy', 1000)?.p).toBeCloseTo(106, 6);
+  });
+
+  it('keeps an outlier untrusted however big the batch', () => {
+    const c = marketOf(50, 100, 1000);
     const q = quote({ ...c, s: { ...c.s, basis: 'live' } }, 'T4_ORE', 'Thetford', 'buy', 1000);
-    expect(q?.p).toBe(100);
+    expect(q?.p).toBeCloseTo(53, 6);
     expect(trustworthy(q!)).toBe(false);
-  });
-
-  it('blends proportionally at half a day of volume', () => {
-    const c = marketOf(100, 200, 1000);   // trustworthy-or-not doesn't matter here since the batch itself drives it
-    expect(quote(c, 'T4_ORE', 'Thetford', 'buy', 500)?.p).toBeCloseTo(150, 1);
   });
 
   it('applies no size adjustment when qty is not given yet', () => {
     const c = marketOf(100, 200, 1000);
-    expect(quote(c, 'T4_ORE', 'Thetford', 'buy')?.p).toBeCloseTo(100, 1);
+    expect(quote(c, 'T4_ORE', 'Thetford', 'buy')?.p).toBeCloseTo(100, 6);
+  });
+
+  it('caps the impact, and gives the cap to a batch in a market with no trades this week', () => {
+    expect(marketImpact(1e9, 10)).toBe(MAX_IMPACT);
+    expect(marketImpact(10, 0)).toBe(MAX_IMPACT);
+    expect(marketImpact(0, 0)).toBe(0);
   });
 
   it('unit() threads qty all the way to the raw material price it quotes', () => {
     const c = ctx(
       { T4_ORE: { Thetford: pp(150) }, T3_METALBAR: { Thetford: pp(100) }, T4_METALBAR: { Thetford: pp(250) } },
       { fees: { Thetford: 960 } },
-      { T4_ORE: { Thetford: { perDay: 1, avg: 300 } } },   // perDay of 1: any real batch dwarfs it
+      { T4_ORE: { Thetford: { perDay: 1, avg: 300 } } },   // perDay of 1: any real batch hits the impact cap
     );
     const r = findRecipe('ore', 4, 0)!;
     const seed = unit(c, r, 'Thetford', 'Thetford', 'Thetford');            // no qty: size never enters the picture
-    const real = unit(c, r, 'Thetford', 'Thetford', 'Thetford', 100);       // a real batch: fully saturates against perDay=1
+    const real = unit(c, r, 'Thetford', 'Thetford', 'Thetford', 100);
     expect(seed.raw.p).toBe(150);
-    expect(real.raw.p).toBe(300);
+    expect(real.raw.p).toBe(225);
   });
 });
 
@@ -176,14 +182,14 @@ describe('best deals re-quotes at the real batch size', () => {
       { T4_ORE: { Thetford: pp(250) }, T3_METALBAR: { Thetford: pp(100) }, T4_METALBAR: { Thetford: pp(1000) } },
       { budget: 1_000_000, basis: 'live' },
       {
-        T4_ORE: { Thetford: { perDay: 1, avg: 300 } },         // perDay of 1: any real batch saturates to the average
+        T4_ORE: { Thetford: { perDay: 1, avg: 300 } },         // perDay of 1: any real batch hits the impact cap
         T3_METALBAR: { Thetford: { perDay: 100000, avg: 100 } },
         T4_METALBAR: { Thetford: { perDay: 100000, avg: 1000 } },
       },
     );
     const [deal] = bestDeals(c, 'profit', 1);
     expect(deal).toBeDefined();
-    expect(deal.u.raw.p).toBe(300);   // not 250: the seed only sized the batch, the final quote re-priced it
+    expect(deal.u.raw.p).toBe(375);   // not 250: the seed only sized the batch, the final quote re-priced it
   });
 });
 
@@ -215,7 +221,7 @@ describe('buy here', () => {
     const [idea] = buyHere(thinOut, 'Martlock');
     expect(idea.u.r.out).toBe('T3_CLOTH');
     expect(idea.b.qty).toBe(10);     // capped by the thin 10/day output market
-    expect(idea.u.out.p).toBe(200);  // not 160: that qty is a full day of this market, so it saturates to the average
+    expect(idea.u.out.p).toBeCloseTo(150.4, 6);  // 160 less one daily volatility: that qty is a full day of this market
   });
 });
 

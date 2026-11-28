@@ -45,24 +45,36 @@ export function quote(ctx: Ctx, id: string, city: string, side: Side, qty?: numb
   const fromSellOrders = side === 'buy' ? ctx.s.buyMode === 'direct' : ctx.s.sellMode === 'order';
   const raw = d ? (fromSellOrders ? d.sell : d.buy) : 0;
   const rawTs = d ? (fromSellOrders ? d.sellTs : d.buyTs) : null;
-  if (raw > 0) {
-    // "safe" never anchors on a single order that's out of line with the item's history, no matter the batch
-    // size — that's a property of the one price, not of how much you're trading
-    const rawTrustworthy = inLine(raw, v);
-    const anchor = ctx.s.basis === 'safe' && !rawTrustworthy ? (v?.median || base.avg) : raw;
-    // a big batch always blends toward the 7-day average as it works through the book, in both modes —
-    // a more realistic execution price, not a safety preference
-    const ratio = qty !== undefined && base.perDay > 0 ? Math.min(qty / base.perDay, 1) : 0;
-    const p = anchor + ratio * (base.avg - anchor);
-    const ts = anchor === raw && ratio === 0 ? rawTs : null;   // ts means "this exact number was seen live at this time"
-    // trust is a property of the price you read, decided before sizing: an adjusted price must not vouch for itself
-    return { ...base, p, ts, trusted: rawTrustworthy };
-  }
-  // no live order to read right now (common for buy orders specifically): when you place your own order,
-  // the 7-day average is a fair guess at where it fills; an instant trade has nothing to trade against
   const instant = side === 'buy' ? ctx.s.buyMode === 'direct' : ctx.s.sellMode === 'direct';
-  if (!instant && base.avg > 0) return { ...base, p: base.avg, ts: null, avgFallback: true, trusted: base.perDay > 0 };
-  return null;
+  let anchor: number, trusted: boolean, avgFallback = false;
+  if (raw > 0) {
+    // trust is a property of the price you read, decided before sizing: an adjusted price must not vouch for itself.
+    // "safe" never anchors on a single order that's out of line with the item's history.
+    trusted = inLine(raw, v);
+    anchor = ctx.s.basis === 'safe' && !trusted ? (v?.median || base.avg || raw) : raw;
+  } else if (!instant && base.avg > 0) {
+    // no live order right now (common for buy orders): when you place your own order, the 7-day average is a
+    // fair guess at where it fills; an instant trade has nothing to trade against
+    anchor = base.avg; trusted = base.perDay > 0; avgFallback = true;
+  } else return null;
+  const impact = marketImpact(qty, base.perDay, v?.sigma);
+  const p = anchor * (side === 'buy' ? 1 + impact : 1 - impact);
+  const ts = !avgFallback && anchor === raw && impact === 0 ? rawTs : null;   // "this exact number was seen live at this time"
+  return { ...base, p, ts, trusted, ...(avgFallback ? { avgFallback } : {}) };
+}
+
+export const DEFAULT_SIGMA = 0.06;   // median daily volatility on the Americas market; used when an item has no history yet
+export const MAX_IMPACT = 0.5;
+
+/**
+ * How far a batch moves the price against you, as a fraction: square-root law, σ × √(qty / daily volume).
+ * The first units are cheap, each further block costs a bit more; a day's volume costs about one day's
+ * volatility. With no trades this week there's nothing to absorb a batch, so it gets the cap.
+ */
+export function marketImpact(qty: number | undefined, perDay: number, sigma?: number): number {
+  if (!qty || qty <= 0) return 0;
+  if (perDay <= 0) return MAX_IMPACT;
+  return Math.min((sigma || DEFAULT_SIGMA) * Math.sqrt(qty / perDay), MAX_IMPACT);
 }
 
 /** Like quote(), but never null, and city BEST picks the best price on the safe ring. */

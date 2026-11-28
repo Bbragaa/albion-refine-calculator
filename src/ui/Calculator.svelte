@@ -3,6 +3,7 @@
   import { BEST, batch, breakEven, haul, haulWith, rounds, steady, trustworthy, unit, type Quote } from '../core/calc.ts';
   import { calc, ctx, overrides, settings, t, ui } from '../lib/state.svelte.ts';
   import { age, money, one, pct, signed, tone } from '../lib/format.ts';
+  import NumInput from './NumInput.svelte';
   import Seg from './Seg.svelte';
 
   const recipes = $derived(recipesOf(calc.res));
@@ -37,9 +38,8 @@
     const [tt, ee] = value.split('.').map(Number);
     calc.t = tt; calc.e = ee;
   }
-  function setPrice(q: Quote, value: string) {
-    const v = parseFloat(value);
-    if (isNaN(v)) delete overrides[q.key]; else overrides[q.key] = v;
+  function setPrice(q: Quote, v: number | null) {
+    if (v === null) delete overrides[q.key]; else overrides[q.key] = v;
   }
   const useAllFocus = () => { settings.focus = true; calc.qty = Math.floor(settings.focusAvail / u.focusU); };
   const tripTxt = (far: boolean, n: number, steps: number) => !far ? t('sameCity')
@@ -51,7 +51,7 @@
   <div class="row price">
     <label for={q.key}>{label}<small>{t(side === 'buy' ? 'buyIn' : 'sellIn', { city: q.city })}</small></label>
     <div class="pricebox">
-      <input id={q.key} type="number" min="0" value={q.missing ? '' : Math.round(q.p)} oninput={e => setPrice(q, e.currentTarget.value)} />
+      <NumInput id={q.key} min="0" value={q.missing ? null : Math.round(q.p)} onvalue={v => setPrice(q, v)} />
       <small>
         {#if q.missing}<span class="old">{t('noData')}</span>
         {:else if q.avgFallback}<span class="old">{t('avgFallback')}</span>

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { BONUS_CITY, CITIES, RES_KEYS, nameOf, recipesOf, tierLabel, type Recipe, type ResKey } from '../core/game.ts';
-  import { BEST, batch, breakEven, haul, haulWith, rounds, unit, type Quote } from '../core/calc.ts';
+  import { BEST, batch, breakEven, haul, haulWith, rounds, steady, trustworthy, unit, type Quote } from '../core/calc.ts';
   import { calc, ctx, overrides, settings, t, ui } from '../lib/state.svelte.ts';
   import { age, money, one, pct, signed, tone } from '../lib/format.ts';
   import Seg from './Seg.svelte';
@@ -9,8 +9,8 @@
   const r = $derived(recipes.find(x => x.t === calc.t && x.e === calc.e) ?? recipes[0]);
   const city = (opt: string) => (opt === '=' ? refineCity : opt);
   const refineCity = $derived(calc.refine === BEST ? BONUS_CITY[calc.res] : calc.refine);
-  const u = $derived(unit(ctx(), r, refineCity, city(calc.buy), city(calc.sell)));
   const qty = $derived(Math.max(0, Math.floor(calc.qty || 0)));
+  const u = $derived(unit(ctx(), r, refineCity, city(calc.buy), city(calc.sell), qty));
   const b = $derived(batch(u, qty));
   const h = $derived(haul(ctx(), u, b));
   const profit = $derived(b.profit - h.pieCost - h.tpCost);
@@ -21,7 +21,7 @@
   const perHour = (hh: typeof h) => (hh.hours > 0 ? `${money((b.profit - hh.pieCost - hh.tpCost) / hh.hours)}/h` : '—');
   // stacked refining: what the lower-tier input costs if you refine it yourself here
   const lowerRecipe = $derived(r.low ? recipes.find(x => x.out === r.low) : undefined);
-  const make = $derived(lowerRecipe ? unit(ctx(), lowerRecipe, refineCity, city(calc.buy), city(calc.sell)) : null);
+  const make = $derived(lowerRecipe ? unit(ctx(), lowerRecipe, refineCity, city(calc.buy), city(calc.sell), b.used * u.lowQ) : null);
   const canMake = $derived(!!make && !make.raw.missing && !make.low?.missing && !!u.low && !u.low.missing);
 
   const outName = (x: Recipe) => x.amount > 1 ? `${nameOf(x.out, ui.lang)} ← ${nameOf(x.raw, ui.lang)}` : nameOf(x.out, ui.lang);
@@ -55,8 +55,13 @@
       <small>
         {#if q.missing}<span class="old">{t('noData')}</span>
         {:else if q.avgFallback}<span class="old">{t('avgFallback')}</span>
+        {:else if q.capped}<span class="stale">{t('capped')}</span>
         {:else if q.manual}{t('yourPrice')} · <button type="button" class="link" onclick={() => delete overrides[q.key]}>{t('useMarket')}</button>
-        {:else}<span class={age(q.ts).cls}>{age(q.ts).txt}</span>{/if}
+        {:else}
+          <span class={age(q.ts).cls}>{age(q.ts).txt}</span>
+          {#if !trustworthy(q)} · <span class="old">{t('unreliable')}</span>{/if}
+          {#if !steady(q)} · <span class="stale">{t('fewDays', { n: q.days ?? 0 })}</span>{/if}
+        {/if}
         {#if q.avg && !q.avgFallback} · {t('avg7', { p: money(q.avg) })}{/if}
       </small>
     </div>

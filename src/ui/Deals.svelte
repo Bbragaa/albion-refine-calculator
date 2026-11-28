@@ -15,7 +15,7 @@
 <section class="card">
   <div class="head">
     <h2>{t('tab.deals')}</h2>
-    <Seg label={t('rankBy')} bind:value={ui.dealSort} options={[['profit', t('totalProfit')], ['hour', t('perHour')]]} />
+    <Seg label={t('rankBy')} bind:value={ui.dealSort} options={[['profit', t('totalProfit')], ['hour', t('perHour')], ['day', t('perDayReturn')]]} />
   </div>
   <p class="hint">{t('dealsNote', { budget: compact(settings.budget), focus: settings.focus ? money(settings.focusAvail) : '0', min: settings.stepMin })}</p>
   {#if settings.maxLoad <= 0}<p class="warn">{t('setMaxLoad')}</p>{/if}
@@ -28,12 +28,17 @@
 <div class="cards">
   {#each shown as d, i (d.u.r.out + d.u.r.raw)}
     {@const r = d.u.r}
+    {@const byHour = ui.dealSort === 'hour'}
+    {@const byDay = ui.dealSort === 'day'}
+    {@const big = byHour ? d.perHour : byDay ? d.time.perDay : d.profit}
     <article class="card deal">
       <div class="deal-top"><span class="rank">#{i + 1}</span><span>{tierLabel(r.t, r.e)}</span></div>
       <h3>{nameOf(r.out, ui.lang)}{r.amount > 1 ? ` ← ${nameOf(r.raw, ui.lang)}` : ''}</h3>
-      <div class="deal-profit {tone(d.profit)}">{money(d.profit)}</div>
+      <div class="eyebrow">{t(byHour ? 'perHour' : byDay ? 'perDayReturn' : 'totalProfit')}</div>
+      <div class="deal-profit {tone(big)}">{byDay ? pct(big) : money(big)}</div>
       <div class="hint">{t('onInvested', { inv: money(d.invest), roi: pct(d.profit / d.invest) })}</div>
       <div class="hint">{t('dailyVolume', { vol: money(d.u.out.perDay), city: d.u.out.city })}</div>
+      <div class="hint">{t('cycle', { days: one(d.time.days), sell: one(d.time.sellDays), r: pct(d.time.perDay) })}</div>
       <ol>
         <li>{t('stepBuy', { n: money(d.h.nRaw), item: nameOf(r.raw, ui.lang), city: d.u.raw.city, p: money(d.u.raw.p) })}</li>
         {#if r.low && d.u.low}<li>{t('stepBuy', { n: money(d.h.nLow), item: nameOf(r.low, ui.lang), city: d.u.low.city, p: money(d.u.low.p) })}</li>{/if}

@@ -10,10 +10,12 @@ export interface Settings {
   dailyRes: ResKey;              // which resource line the daily bonus is for
   buyMode: 'direct' | 'order';   // instant buy from sell orders, or place buy orders (+2.5%)
   sellMode: 'order' | 'direct';  // place sell orders (+2.5% setup), or sell instantly into buy orders
-  basis: 'live' | 'safe';        // safe: buy at max(current, 7-day avg), sell at min(current, 7-day avg)
+  basis: 'live' | 'safe';        // safe: a live order out of line with the 28-day history is replaced by the median
   fees: Record<string, number>;  // station usage fee per city, silver per 100 nutrition
   budget: number;
   minMargin: number;             // % margin a buy order must keep in "Buy here"
+  share: number;                 // % of an item's daily trading you can expect to take, buying or selling
+  maxDays: number;               // days you're willing to wait for a batch to sell (or a buy order to fill)
   maxLoad: number;               // kg, as the game shows it with mount and gear, before food
   gearKg: number;                // kg already used by your own gear
   pie: boolean;                  // Pork Pie: +30% max load for 30 minutes
@@ -32,7 +34,7 @@ export const DEFAULT_SETTINGS: Settings = {
   daily: 0, dailyRes: 'fiber',
   buyMode: 'direct', sellMode: 'order', basis: 'live',
   fees: Object.fromEntries(RING.map(c => [c, DEFAULT_FEE])),
-  budget: 1_000_000, minMargin: 15,
+  budget: 1_000_000, minMargin: 15, share: 15, maxDays: 3,
   maxLoad: 0, gearKg: 0, pie: true, pieCost: 4100, over: false, stepMin: 15,
   backpacks: { ore: 0, wood: 0, fiber: 0, hide: 0, rock: 0 },
   tpBack: false, tpCost: 50_000,

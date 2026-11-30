@@ -1,12 +1,9 @@
 <script lang="ts">
-  import { RES_KEYS, RING, type ResKey } from '../core/game.ts';
   import { DEFAULT_SETTINGS } from '../core/settings.ts';
   import { settings, t } from '../lib/state.svelte.ts';
   import Num from './Num.svelte';
   import Seg from './Seg.svelte';
   import Toggle from './Toggle.svelte';
-
-  const resOptions = $derived(RES_KEYS.map(k => [k, t(`res.${k}`)] as [ResKey, string]));
   const reset = () => Object.assign(settings, structuredClone(DEFAULT_SETTINGS));
 </script>
 
@@ -20,9 +17,6 @@
     <p class="hint">{t('focusRedHint')}</p>
     <span class="label">{t('dailyBonus')}</span>
     <Seg label={t('dailyBonus')} bind:value={settings.daily} options={[[0, t('none')], [10, '+10%'], [20, '+20%']]} />
-    <div class="row"><label for="dailyRes">{t('dailyFor')}</label>
-      <select id="dailyRes" bind:value={settings.dailyRes}>{#each resOptions as [v, l] (v)}<option value={v}>{l}</option>{/each}</select>
-    </div>
     <p class="hint">{t('dailyHint')}</p>
   </section>
 
@@ -33,8 +27,8 @@
     <span class="label">{t('selling')}</span>
     <Seg label={t('selling')} bind:value={settings.sellMode} options={[['order', t('sellOrder')], ['direct', t('instantSell')]]} />
     <p class="hint">{t('taxHint', { tax: settings.premium ? 4 : 8 })}</p>
-    <span class="label">{t('stationFees')}</span>
-    {#each RING as c (c)}<Num label={c} bind:value={settings.fees[c]} step={10} />{/each}
+    <Toggle bind:checked={settings.fortSterling} label={t('fortSterling')} />
+    <Num label={t('stationFees')} bind:value={settings.fee} step={10} />
     <p class="hint">{t('feesHint')}</p>
   </section>
 

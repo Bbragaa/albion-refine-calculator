@@ -1,5 +1,5 @@
 // App state shared by every tab. Settings, the calculator's inputs and your typed prices are saved in this browser.
-import type { Lang, ResKey } from '../core/game.ts';
+import type { Lang } from '../core/wood.ts';
 import { DEFAULT_SETTINGS, type Settings } from '../core/settings.ts';
 import type { Ctx, Prices } from '../core/calc.ts';
 import { EN, PT, type Key } from './i18n.ts';
@@ -30,15 +30,15 @@ export const ui = $state(load('ar.ui', {
 if (TABS.includes(hashTab)) ui.tab = hashTab;
 persist('ar.ui', () => ui);
 
-export const settings = $state<Settings>(load('ar.settings', structuredClone(DEFAULT_SETTINGS)));
-persist('ar.settings', () => settings);
+export const settings = $state<Settings>(load('ar.wood.settings', structuredClone(DEFAULT_SETTINGS)));
+persist('ar.wood.settings', () => settings);
 
-/** What the calculator shows. buy/sell: a city, '=' for the refining city, or 'best'. refine: a city, or 'best' for the resource's bonus city. */
-export const calc = $state(load('ar.calc', { res: 'fiber' as ResKey, t: 4, e: 0, qty: 100, buy: '=', refine: 'best', sell: '=' }));
-persist('ar.calc', () => calc);
+/** What the calculator shows: the plank (tier, enchantment) and how many. */
+export const calc = $state(load('ar.wood.calc', { t: 5, e: 0, qty: 100 }));
+persist('ar.wood.calc', () => calc);
 
-export const prices = $state<Prices>(load('ar.ovr', {}));
-persist('ar.ovr', () => prices);
+export const prices = $state<Prices>(load('ar.wood.prices', {}));
+persist('ar.wood.prices', () => prices);
 
 /** Translated text; {name} placeholders are filled from vars. */
 export function t(key: Key, vars?: Record<string, string | number>) {

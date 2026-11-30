@@ -21,7 +21,6 @@
     "resolveJsonModule": true
   },
   "include": [
-    "vite.config.ts",
-    "scripts/**/*.ts"
+    "vite.config.ts"
   ]
 }

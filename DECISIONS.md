@@ -3,6 +3,23 @@
 A running log of the non-obvious design decisions in this project and why they were
 made — not a changelog of what changed, but of why. Newest first.
 
+## 2026-11-30 — Back to a calculator: wood only, prices you type
+
+**Decision:** the app is a wood refining calculator again. You pick a plank (T2–T8.4), type the prices of the
+logs, the plank one tier down and the plank you sell, and it shows the profit with market fees, premium, focus
+and your wood refining specialization (T4–T8 levels). Removed: Best deals, Buy here, live prices from the
+Albion Online Data Project (and the hourly price snapshot), price history and trust checks, hauling, the other
+four resources, city pickers, the game data pipeline (a 27-row table in `src/core/wood.ts` replaces it, checked
+against the old generated data), the backtest and its study. Settings live on the same page as the calculator.
+
+**Why:** the user now refines only wood and wants a simple, manual tool: "a calculator, period". The
+deal-finding grew into live prices, statistics, sizing models and a backtest, and each layer added ways to be
+wrong about a market the user can read in game in seconds. Typed prices make every number traceable.
+Specialization levels replace the old "focus discount %": the game's rule is 250 focus cost efficiency per
+level of the plank's own tier plus 30 per level of every T4–T8 node, and the cost halves every 10,000 (wiki
+"Crafting Focus"; all nodes at 100 = 40,000, a sixteenth of the base). The removed code and the study stay in
+the git history.
+
 ## 2026-11-28 — Best deals' big number is always the profit; the sort metric gets its own line
 
 **Decision:** the large number on each Best deals card is always the total profit, the same number the

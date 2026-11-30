@@ -20,7 +20,7 @@
     "vite": "^8.4.0",
     "vitest": "^5.1.2"
   },
-  "description": "Albion Online refining profit calculator with live market prices",
+  "description": "Albion Online wood refining profit calculator: type the prices, get the profit",
   "license": "MIT",
   "engines": {
     "node": ">=22.18"

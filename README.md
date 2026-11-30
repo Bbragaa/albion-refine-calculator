@@ -1,33 +1,35 @@
 # Albion Refine Calculator
 
-A refining profit calculator for Albion Online, with live market prices: profit, margin, routes and buy orders. It runs entirely in your browser: no account, no server, no install.
+A wood refining profit calculator for Albion Online. You type the prices; it tells you the profit, with
+market fees, premium, focus and your refining specialization counted. It runs entirely in your browser: no
+account, no server, no install.
 
 **Use it: https://bbragaa.github.io/albion-refine-calculator/** · **[Português abaixo](#português)**
 
 ## What it does
 
-- **Calculator**: pick an item, a quantity and the cities where you buy, refine and sell. It shows the profit, what you invest and what to buy. The full breakdown (return rate, station fee, market fees, break-even price, focus, hauling) is one click away.
-- **Best deals**: checks every refining recipe with every buy city and sell city on the safe-zone ring, and shows the top routes for your budget, focus and carry weight, step by step.
-- **Buy here**: you're standing in a city with an empty ox. It lists the buy orders worth placing there, at what price, the highest price that still keeps your margin, how long they take to fill, and where to refine and sell.
-- **Settings**: premium, focus and spec discount, daily bonus, station fee per city, buy order / sell order, carry weight, Pork Pie, harvester backpacks. Saved in your browser.
+- Pick a plank (T2, T3, T4–T8 at .0–.4) and how many to make.
+- Type three prices: the logs, the plank one tier down, and the plank you sell.
+- See the profit, what you invest, your return, and the shopping list. "Show the math" has the return rate,
+  station fee, market fees, break-even price, focus per plank and silver per focus point.
+- Your setup is saved in your browser: premium, focus available, wood refining specialization (T4–T8),
+  today's daily bonus, refining in Fort Sterling or not, the station fee, and buy order / sell order.
 
-English and Brazilian Portuguese, including item names.
+English and Brazilian Portuguese, including log and plank names.
 
 ## How the math works
 
-- Return rate = 1 − 1 ÷ (1 + production bonus). Production bonus: 18 in any city, +40 in the resource's city (Fort Sterling wood, Lymhurst fiber, Martlock hide, Thetford ore, Bridgewatch stone), +59 with focus, plus the daily bonus.
+- Return rate = 1 − 1 ÷ (1 + production bonus). Production bonus: 18 anywhere, +40 in Fort Sterling (wood's
+  city), +59 with focus, plus the daily bonus.
 - Station fee = item value × 0.1125 × usage fee ÷ 100.
 - Market: 4% sales tax with premium (8% without), plus 2.5% to place a sell order or a buy order.
+- Focus per plank = base focus × 0.5^(efficiency ÷ 10,000). Efficiency = 250 × your level in the plank's
+  tier + 30 × the sum of your T4–T8 levels.
 - The shopping list assumes you refine the returned materials again until less than one recipe set is left.
-- Enchanted stone refines into 2, 4 or 8 plain blocks per craft.
-- Hauling follows the safe-zone ring (Fort Sterling – Lymhurst – Bridgewatch – Martlock – Thetford). A Pork Pie lasts 30 minutes, so long legs count more than one.
 
-The tests in [`tests/core.test.ts`](tests/core.test.ts) reproduce the worked Steel Bar example from the [Albion Online Grind refining guide](https://albiononlinegrind.com/guides/refining-guide).
-
-## Data
-
-- **Prices and sales volume**: [Albion Online Data Project](https://www.albion-online-data.com/). Players upload them by running the AODP client while they browse the market. **Run the client too**; every player who does makes the prices fresher for everyone.
-- **Recipes, item values, focus, weights and names**: generated from [ao-data/ao-bin-dumps](https://github.com/ao-data/ao-bin-dumps) by `npm run data`. A weekly workflow opens a pull request when a game patch changes them.
+Every formula, with worked examples: [docs/MATH.md](docs/MATH.md). The tests in
+[`tests/core.test.ts`](tests/core.test.ts) reproduce the worked example from the
+[Albion Online Grind refining guide](https://albiononlinegrind.com/guides/refining-guide).
 
 ## Run it locally
 
@@ -38,22 +40,19 @@ npm ci
 npm run dev       # http://localhost:5173
 npm test          # math tests
 npm run check     # type check
-npm run data      # rebuild src/data/items.json from the game files
-npm run prices    # save a price snapshot into public/data/ (optional)
 ```
 
 ## Deploy
 
-Push to `main` and the **Deploy** workflow publishes the site to GitHub Pages. In the repository settings, set **Pages → Source** to **GitHub Actions** once. The same workflow runs every hour to refresh the bundled price snapshot, so the site opens with recent prices before the browser fetches live ones.
+Push to `main` and the **Deploy** workflow publishes the site to GitHub Pages. In the repository settings,
+set **Pages → Source** to **GitHub Actions** once.
 
 ## Project layout
 
 ```
-src/core/     the math, no browser code: recipes, prices, profit, hauling, rankings
-src/data/     items.json, generated from the game files
+src/core/     the math, no browser code: wood recipes (wood.ts), profit (calc.ts), your settings
 src/lib/      app state, translations, number formatting
-src/ui/       the four tabs and small controls (Svelte)
-scripts/      build-data.ts (game files) and build-prices.ts (price snapshot)
+src/ui/       the page and small controls (Svelte)
 tests/        Vitest
 ```
 
@@ -65,20 +64,20 @@ Not affiliated with or endorsed by Sandbox Interactive. Albion Online is a trade
 
 ## Português
 
-Uma calculadora de lucro de refino para Albion Online, com preços do mercado ao vivo: lucro, margem, rotas e buy orders. Funciona inteira no navegador: sem conta, sem servidor, sem instalar nada.
+Uma calculadora de lucro de refino de madeira para Albion Online. Você digita os preços e ela mostra o lucro,
+contando taxas de mercado, premium, foco e a sua especialização de refino. Funciona inteira no navegador: sem
+conta, sem servidor, sem instalar nada.
 
 **Use: https://bbragaa.github.io/albion-refine-calculator/**
 
 ### O que faz
 
-- **Calculadora**: você escolhe o item, a quantidade e as cidades de compra, refino e venda. Ela mostra o lucro, quanto você investe e o que comprar. A conta completa (retorno, taxa da estação, taxas de mercado, preço de equilíbrio, foco, transporte) fica a um clique.
-- **Melhores negócios**: testa cada receita com cada cidade de compra e de venda do anel de zona segura e mostra as melhores rotas para o seu orçamento, foco e carga, passo a passo.
-- **Comprar aqui**: você está numa cidade com o boi vazio. A aba lista as buy orders que valem a pena ali, a que preço, o preço máximo que ainda mantém sua margem, quanto tempo demoram para encher e onde refinar e vender.
-- **Configuração**: premium, foco e desconto da spec, bônus diário, taxa da estação por cidade, buy order / sell order, carga, Pork Pie, mochilas de coleta. Fica salva no navegador.
-
-### Dados
-
-Os preços vêm do [Albion Online Data Project](https://www.albion-online-data.com/), enviados por jogadores que usam o cliente deles enquanto olham o mercado. **Rode o cliente também**: cada jogador a mais deixa os preços mais atuais para todo mundo. Receitas, valores, foco, pesos e nomes vêm dos arquivos do jogo ([ao-bin-dumps](https://github.com/ao-data/ao-bin-dumps)).
+- Você escolhe a tábua (T2, T3, T4–T8 de .0 a .4) e a quantidade.
+- Digita três preços: os troncos, a tábua do tier anterior e a tábua que vai vender.
+- Vê o lucro, quanto investe, o retorno e a lista de compras. Em "Ver a conta" ficam a taxa de retorno, a
+  taxa da estação, as taxas de mercado, o preço de equilíbrio, o foco por tábua e a prata por ponto de foco.
+- A sua configuração fica salva no navegador: premium, foco disponível, especialização de refino de madeira
+  (T4–T8), bônus diário, refinar em Fort Sterling ou não, a taxa da estação e buy order / sell order.
 
 ### Rodar no seu PC
 

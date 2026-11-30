@@ -29,32 +29,25 @@ h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .09em; color: 
 h3 { font-size: 1rem; }
 button { font: inherit; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-main, .topbar .bar, .tabs, footer { max-width: 1100px; margin-inline: auto; }
+main, .topbar .bar, footer { max-width: 1100px; margin-inline: auto; }
 main { display: grid; gap: 14px; padding-block: 16px 40px; }
 
 /* header */
 .topbar { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-block: 10px 6px; }
 .bar h1 { font-size: 1.1rem; margin-right: auto; }
-.status { font-size: .78rem; color: var(--muted); }
-.tabs { display: flex; gap: 2px; overflow-x: auto; }
-.tabs button { background: none; border: none; border-bottom: 2px solid transparent; color: var(--muted); padding: 8px 12px; font-weight: 600; white-space: nowrap; }
-.tabs button.on { color: var(--accent); border-bottom-color: var(--accent); }
 footer p { color: var(--muted); font-size: .74rem; margin: 0 0 24px; max-width: 80ch; }
 
 /* building blocks */
 .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; min-width: 0; display: grid; gap: 10px; align-content: start; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
-.cards.list { grid-template-columns: minmax(0, 1fr); }
 .cards.settings { align-items: start; }
 .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
 .hint { font-size: .78rem; color: var(--muted); margin: 0; }
 .label, .eyebrow { font-size: .72rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
 .chip { display: inline-block; font-size: .72rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; border: 1px solid currentColor; margin-right: 6px; }
-.hop { font-size: .7rem; font-weight: 600; padding: 0 7px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); white-space: nowrap; }
-.hop.far { color: var(--warn); border-color: currentColor; }
 .pos { color: var(--good); } .neg { color: var(--bad); } .muted { color: var(--muted); }
-.stale { color: var(--warn); } .old { color: var(--bad); }
+.old { color: var(--bad); }
 .warn { color: var(--warn); font-size: .82rem; margin: 0; }
 
 input[type=number], select {
@@ -65,7 +58,6 @@ input[type=number] { text-align: right; width: 120px; }
 .btn { font-weight: 600; font-size: .84rem; border-radius: 7px; padding: 8px 14px; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); }
 .btn.ghost { background: transparent; color: var(--accent); }
 .btn:disabled { opacity: .6; cursor: progress; }
-.btn.more { justify-self: start; }
 .link { background: none; border: none; padding: 0; color: var(--accent); text-decoration: underline; font-size: inherit; }
 
 .seg { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -87,8 +79,9 @@ input[type=number] { text-align: right; width: 120px; }
 .field { display: grid; gap: 4px; font-size: .72rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; min-width: 0; }
 .field.wide { grid-column: 1 / -1; }
 .field select, .field input { width: 100%; text-transform: none; letter-spacing: 0; font-weight: 400; }
-.bp-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
-.bp-grid label { display: grid; gap: 3px; font-size: .68rem; color: var(--muted); text-align: center; }
+.spec-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.spec-grid label { display: grid; gap: 3px; font-size: .68rem; color: var(--muted); text-align: center; }
+.spec-grid input { width: 100%; min-width: 0; }
 
 /* calculator */
 .prices { display: grid; gap: 4px; }
@@ -96,7 +89,6 @@ input[type=number] { text-align: right; width: 120px; }
 .price label small { color: var(--muted); font-size: .72rem; }
 .pricebox { display: grid; justify-items: end; gap: 2px; }
 .pricebox small { font-size: .7rem; color: var(--muted); text-align: right; }
-.make { text-align: right; }
 .result { background: var(--panel-2); }
 .result-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 8px 20px; }
 .result-head h2 { font-size: 1.15rem; color: var(--fg); text-transform: none; letter-spacing: .01em; }
@@ -104,26 +96,15 @@ input[type=number] { text-align: right; width: 120px; }
 .big .lbl { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
 .big .v { font-family: var(--font-display); font-size: 2.3rem; font-weight: 700; line-height: 1; }
 .big .sub { font-size: .78rem; color: var(--muted); }
-.shop, .route { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.shop { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
 .math summary { cursor: pointer; color: var(--accent); font-weight: 600; }
 .math-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 6px 28px; margin-top: 10px; }
 dl { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; font-size: .86rem; align-content: start; }
 dt { color: var(--muted); min-width: 0; }
 dd { margin: 0; text-align: right; font-weight: 600; }
 
-/* deals and buy here */
-.deal { background: var(--panel-2); }
-.deal-top { display: flex; justify-content: space-between; font-weight: 700; }
-.rank { font-family: var(--font-display); color: var(--accent); }
-.deal-profit { font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; line-height: 1.1; }
-.deal ol { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: .82rem; }
-.deal .btn, .idea .btn { justify-self: start; }
-.idea-main { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; }
-.idea-profit { text-align: right; }
-.route { font-size: .82rem; }
-
 @media (max-width: 620px) {
   .topbar { position: static; }   /* a sticky header would eat a third of a phone screen */
-  .big, .idea-profit { justify-items: start; text-align: left; }
+  .big { justify-items: start; text-align: left; }
   .bar h1 { flex-basis: 100%; }
 }

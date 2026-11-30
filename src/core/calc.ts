@@ -142,11 +142,6 @@ export function batch(u: Unit, qty: number): Batch {
   return { qty, fq, nq, invest, profit: qty * u.net - invest, used: fq * (1 - u.rrrF) + nq * (1 - u.rrrN) };
 }
 
-/** Most units the budget pays for, spending focus on the first ones. */
-export const affordable = (u: Unit, budget: number) => budget <= u.focusQty * u.costF
-  ? Math.floor(budget / u.costF)
-  : u.focusQty + Math.floor((budget - u.focusQty * u.costF) / u.costN);
-
 /** Lowest sell price that doesn't lose money. */
 export const breakEven = (cost: number, sellCut: number) => Math.ceil(cost / (1 - sellCut));
 

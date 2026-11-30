@@ -5,8 +5,6 @@
   import { age } from './lib/format.ts';
   import Seg from './ui/Seg.svelte';
   import Calculator from './ui/Calculator.svelte';
-  import Deals from './ui/Deals.svelte';
-  import BuyHere from './ui/BuyHere.svelte';
   import Settings from './ui/Settings.svelte';
 
   const SERVER_NAMES: Record<Server, string> = { west: 'Americas', europe: 'Europe', east: 'Asia' };
@@ -50,8 +48,6 @@
 
 <main>
   {#if ui.tab === 'calc'}<Calculator />
-  {:else if ui.tab === 'deals'}<Deals />
-  {:else if ui.tab === 'buy'}<BuyHere />
   {:else}<Settings />{/if}
 </main>
 

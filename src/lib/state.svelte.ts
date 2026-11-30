@@ -20,16 +20,14 @@ function persist(key: string, value: () => unknown) {
   });
 }
 
-export type Tab = 'calc' | 'deals' | 'buy' | 'settings';
-export const TABS: Tab[] = ['calc', 'deals', 'buy', 'settings'];
+export type Tab = 'calc' | 'settings';
+export const TABS: Tab[] = ['calc', 'settings'];
 const hashTab = location.hash.slice(1) as Tab;
 
 export const ui = $state(load('ar.ui', {
   lang: (navigator.language.toLowerCase().startsWith('pt') ? 'pt' : 'en') as Lang,
   server: 'west' as Server,
   tab: 'calc' as Tab,
-  here: 'Martlock',               // "Buy here" city
-  dealSort: 'profit' as 'profit' | 'hour' | 'day',
 }));
 if (TABS.includes(hashTab)) ui.tab = hashTab;
 persist('ar.ui', () => ui);

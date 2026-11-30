@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { findRecipe, steps } from '../src/core/game.ts';
 import { batch, breakEven, haul, haulWith, inLine, quote, trustworthy, unit, type Ctx } from '../src/core/calc.ts';
-import { bestDeals, buyHere, withinBudget } from '../src/core/deals.ts';
 import { emptyMarket, mergeHistory, type Market, type PricePoint } from '../src/core/market.ts';
 import { DEFAULT_SETTINGS, type Settings } from '../src/core/settings.ts';
 
@@ -129,45 +128,6 @@ describe('a batch is priced at the live order, whatever its size', () => {
   });
 });
 
-describe('budget', () => {
-  it('shrinks a batch that costs more than the budget once hauling costs are in', () => {
-    // 10 a unit plus 100 of Pork Pies: 100 units cost 1,100, so it shrinks to 90
-    expect(withinBudget(1000, 100, q => ({ q, invest: q * 10 + 100 }))).toEqual({ q: 90, invest: 1000 });
-  });
-});
-
-describe('buy here', () => {
-  // Flax in Martlock, Simple Cloth in Martlock, Neat Cloth sells at 160 in Lymhurst: 15% margin allows ~85 per Flax
-  const vol = (perDay: number, avg: number) => ({ perDay, avg });
-  const market = (topFlaxOrder: number) => ctx(
-    { T3_FIBER: { Martlock: pp(110, topFlaxOrder) }, T2_CLOTH: { Martlock: pp(13, 12) }, T3_CLOTH: { Lymhurst: pp(160) } },
-    { maxLoad: 4041, minMargin: 15 },
-    { T3_FIBER: { Martlock: vol(100000, 105) }, T2_CLOTH: { Martlock: vol(200000, 12) }, T3_CLOTH: { Lymhurst: vol(300000, 156) } },
-  );
-
-  it('outbids the top order by 1 when that still keeps the margin', () => {
-    const [idea] = buyHere(market(70), 'Martlock');
-    expect(idea.u.r.out).toBe('T3_CLOTH');
-    expect(idea.order).toBe(71);
-    expect(idea.order).toBeLessThanOrEqual(idea.maxPrice);
-    expect(idea.profit).toBeGreaterThan(0);
-  });
-  it('skips it when the queue is already above the margin limit', () => {
-    expect(buyHere(market(98), 'Martlock').some(i => i.u.r.out === 'T3_CLOTH')).toBe(false);
-  });
-  it('sizes the batch to a thin output market', () => {
-    const thinOut = ctx(
-      { T3_FIBER: { Martlock: pp(110, 70) }, T2_CLOTH: { Martlock: pp(13, 12) }, T3_CLOTH: { Lymhurst: pp(160) } },
-      { maxLoad: 4041, minMargin: 15, pie: false },   // a 10-unit batch wouldn't cover a Pork Pie; not what this test is about
-      { T3_FIBER: { Martlock: vol(100000, 105) }, T2_CLOTH: { Martlock: vol(200000, 12) }, T3_CLOTH: { Lymhurst: vol(10, 200) } },
-    );
-    const [idea] = buyHere(thinOut, 'Martlock');
-    expect(idea.u.r.out).toBe('T3_CLOTH');
-    expect(idea.b.qty).toBe(4);      // your 15% of a 10/day market, over the 3 days you'll wait
-    expect(idea.u.out.p).toBe(160);
-  });
-});
-
 describe('market history', () => {
   const now = Date.parse('2026-11-28T12:00:00Z');
   const day = (d: string, item_count: number, avg_price: number) => ({ timestamp: d + 'T00:00:00', item_count, avg_price });
@@ -213,41 +173,6 @@ describe('outlier test adapts to each market', () => {
     const moved = { perDay: 1000, avg: 120, days: 7, median: 100, mad: 3 };   // traded at ~100 for weeks, ~120 this week
     expect(inLine(118, moved)).toBe(true);
     expect(inLine(150, moved)).toBe(false);
-  });
-});
-
-describe('time to sell', () => {
-  it('sizes a batch to what your share of the market sells in the days you will wait, and says how long', () => {
-    const c = ctx(
-      { T4_ORE: { Thetford: pp(150) }, T3_METALBAR: { Thetford: pp(100) }, T4_METALBAR: { Thetford: pp(1000) } },
-      { budget: 10_000_000, share: 15, maxDays: 3, focus: false },
-      {
-        T4_ORE: { Thetford: { perDay: 100000, avg: 150 } },
-        T3_METALBAR: { Thetford: { perDay: 100000, avg: 100 } },
-        T4_METALBAR: { Thetford: { perDay: 1000, avg: 1000 } },
-      },
-    );
-    const [deal] = bestDeals(c, 'day', 1);
-    expect(deal.b.qty).toBe(450);                       // 15% × 1,000 a day × 3 days
-    expect(deal.time.sellDays).toBeCloseTo(3, 6);
-    expect(deal.time.buyDays).toBe(0);                  // instant buy
-    expect(deal.time.perDay).toBeCloseTo(deal.profit / 10_000_000 / Math.max(deal.time.days, 1), 9);   // over all your silver
-  });
-});
-
-describe('steady markets only', () => {
-  it('leaves out an output market that traded on fewer than 5 of the last 7 days', () => {
-    const market = (days: number) => ctx(
-      { T4_ORE: { Thetford: pp(150) }, T3_METALBAR: { Thetford: pp(100) }, T4_METALBAR: { Thetford: pp(1000) } },
-      { budget: 1_000_000 },
-      {
-        T4_ORE: { Thetford: { perDay: 1e5, avg: 150, days: 7 } },
-        T3_METALBAR: { Thetford: { perDay: 1e5, avg: 100, days: 7 } },
-        T4_METALBAR: { Thetford: { perDay: 1000, avg: 1000, days } },
-      },
-    );
-    expect(bestDeals(market(5), 'profit', 1).length).toBe(1);
-    expect(bestDeals(market(4), 'profit', 1).length).toBe(0);
   });
 });
 

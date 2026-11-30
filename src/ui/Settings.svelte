@@ -16,8 +16,6 @@
   <section class="card">
     <h2>{t('set.you')}</h2>
     <Toggle bind:checked={settings.premium} label={t('premium')} />
-    <Num label={t('budget')} bind:value={settings.budget} step={10000} />
-    <p class="hint">= {money(settings.budget)}</p>
     <Toggle bind:checked={settings.focus} label={t('useFocus')} />
     <Num label={t('focusAvail')} bind:value={settings.focusAvail} step={100} />
     <Num label={t('focusRed')} bind:value={settings.focusRed} max={99} />
@@ -40,10 +38,6 @@
     <span class="label">{t('selling')}</span>
     <Seg label={t('selling')} bind:value={settings.sellMode} options={[['order', t('sellOrder')], ['direct', t('instantSell')]]} />
     <p class="hint">{t('taxHint', { tax: settings.premium ? 4 : 8 })}</p>
-    <Num label={t('minMargin')} bind:value={settings.minMargin} max={90} />
-    <Num label={t('share')} bind:value={settings.share} max={100} />
-    <Num label={t('maxDays')} bind:value={settings.maxDays} />
-    <p class="hint">{t('shareHint')}</p>
     <span class="label">{t('stationFees')}</span>
     {#each RING as c (c)}<Num label={c} bind:value={settings.fees[c]} step={10} />{/each}
     <p class="hint">{t('feesHint')}</p>

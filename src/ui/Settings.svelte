@@ -16,7 +16,7 @@
     <Toggle bind:checked={settings.focus} label={t('useFocus')} />
     <Num label={t('focusAvail')} bind:value={settings.focusAvail} step={100} />
     <span class="label">{t('spec')}</span>
-    <div class="bp-grid">
+    <div class="spec-grid">
       {#each SPEC_TIERS as tier (tier)}
         <label>T{tier}<NumInput min="0" max="100" value={settings.spec[tier] ?? 0} onvalue={v => (settings.spec[tier] = v ?? 0)} /></label>
       {/each}

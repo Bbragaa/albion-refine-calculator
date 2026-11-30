@@ -1,4 +1,4 @@
-// App state shared by every tab. Settings, the calculator's inputs and your typed prices are saved in this browser.
+// App state. Your settings, the calculator's inputs and the prices you typed are saved in this browser.
 import type { Lang } from '../core/wood.ts';
 import { DEFAULT_SETTINGS, type Settings } from '../core/settings.ts';
 import type { Ctx, Prices } from '../core/calc.ts';
@@ -19,15 +19,9 @@ function persist(key: string, value: () => unknown) {
   });
 }
 
-export type Tab = 'calc' | 'settings';
-export const TABS: Tab[] = ['calc', 'settings'];
-const hashTab = location.hash.slice(1) as Tab;
-
 export const ui = $state(load('ar.ui', {
   lang: (navigator.language.toLowerCase().startsWith('pt') ? 'pt' : 'en') as Lang,
-  tab: 'calc' as Tab,
 }));
-if (TABS.includes(hashTab)) ui.tab = hashTab;
 persist('ar.ui', () => ui);
 
 export const settings = $state<Settings>(load('ar.wood.settings', structuredClone(DEFAULT_SETTINGS)));

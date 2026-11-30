@@ -4,6 +4,7 @@
   import { calc, ctx, prices, settings, t, ui } from '../lib/state.svelte.ts';
   import { money, one, pct, signed, tone } from '../lib/format.ts';
   import NumInput from './NumInput.svelte';
+  import Settings from './Settings.svelte';
 
   const r = $derived(RECIPES.find(x => x.t === calc.t && x.e === calc.e) ?? RECIPES[0]);
   const qty = $derived(Math.max(0, Math.floor(calc.qty || 0)));
@@ -97,3 +98,5 @@
     </dl>
   </div>
 </details>
+
+<Settings />

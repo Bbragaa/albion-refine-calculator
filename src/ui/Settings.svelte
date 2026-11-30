@@ -1,7 +1,9 @@
 <script lang="ts">
   import { DEFAULT_SETTINGS } from '../core/settings.ts';
   import { settings, t } from '../lib/state.svelte.ts';
+  import { SPEC_TIERS } from '../core/wood.ts';
   import Num from './Num.svelte';
+  import NumInput from './NumInput.svelte';
   import Seg from './Seg.svelte';
   import Toggle from './Toggle.svelte';
   const reset = () => Object.assign(settings, structuredClone(DEFAULT_SETTINGS));
@@ -13,8 +15,13 @@
     <Toggle bind:checked={settings.premium} label={t('premium')} />
     <Toggle bind:checked={settings.focus} label={t('useFocus')} />
     <Num label={t('focusAvail')} bind:value={settings.focusAvail} step={100} />
-    <Num label={t('focusRed')} bind:value={settings.focusRed} max={99} />
-    <p class="hint">{t('focusRedHint')}</p>
+    <span class="label">{t('spec')}</span>
+    <div class="bp-grid">
+      {#each SPEC_TIERS as tier (tier)}
+        <label>T{tier}<NumInput min="0" max="100" value={settings.spec[tier] ?? 0} onvalue={v => (settings.spec[tier] = v ?? 0)} /></label>
+      {/each}
+    </div>
+    <p class="hint">{t('specHint')}</p>
     <span class="label">{t('dailyBonus')}</span>
     <Seg label={t('dailyBonus')} bind:value={settings.daily} options={[[0, t('none')], [10, '+10%'], [20, '+20%']]} />
     <p class="hint">{t('dailyHint')}</p>

@@ -1,5 +1,5 @@
 // The refining math. Pure functions: your settings and the prices you typed in, numbers out.
-import type { Recipe } from './wood.ts';
+import { focusPerPlank, type Recipe } from './wood.ts';
 import type { Settings } from './settings.ts';
 
 export type Side = 'buy' | 'sell';
@@ -46,7 +46,7 @@ export function unit(ctx: Ctx, r: Recipe): Unit {
   const sellCut = (s.premium ? 0.04 : 0.08) + (s.sellMode === 'order' ? 0.025 : 0);
   const net = out.p * (1 - sellCut);
   const rrrF = rrr(true), rrrN = rrr(false);
-  const focusU = Math.max(0.01, r.focus * (1 - s.focusRed / 100));
+  const focusU = focusPerPlank(r, s.spec);
   return {
     r, raw, low, out, rawQ: r.rawN, lowQ: r.lowN, rrrF, rrrN, matGross, fee, sellCut, net,
     costF: matGross * (1 - rrrF) + fee, costN: matGross * (1 - rrrN) + fee,

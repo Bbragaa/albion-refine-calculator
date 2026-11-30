@@ -47,7 +47,7 @@ export const EN = {
   perTrip: '{p} per trip', lowFrom: 'Lower tier: {n} {item} in {city} at ~{p}', refineIn: 'Refine in {city}', sellAt: 'Sell {n} at ~{p} in {city}',
 
   'set.you': 'You', premium: 'Premium active', budget: 'Silver to invest', useFocus: 'Use focus', focusAvail: 'Focus available',
-  focusRed: 'Focus cost reduction from your spec (%)', focusRedHint: 'Compare the focus cost the game shows with the base one: the game shows 47 where the base is 94 → 50.',
+  spec: 'Wood refining specialization (level 0–100)', specHint: 'Your level in each wood refining node of the Destiny Board. Each level cuts that tier\'s focus cost (250 efficiency) and every tier\'s a little (30); the cost halves every 10,000 efficiency.', focusPerPlank: 'Focus per plank (base {base})',
   dailyBonus: "Today's daily bonus for wood", dailyFor: 'Bonus is for',
   dailyHint: 'Bonuses add up as production bonus, not return rate: 18% + 40% city + 10% daily = 68%, which returns 40.5% (55.9% with focus).',
   'set.market': 'Market', prices: 'Prices', basisLive: 'Trust the live order', basisSafe: 'Ignore outlier orders',
@@ -115,7 +115,7 @@ export const PT: Record<Key, string> = {
   perTrip: '{p} por viagem', lowFrom: 'Tier anterior: {n} {item} em {city} a ~{p}', refineIn: 'Refinar em {city}', sellAt: 'Vender {n} a ~{p} em {city}',
 
   'set.you': 'Você', premium: 'Premium ativo', budget: 'Silver para investir', useFocus: 'Usar foco', focusAvail: 'Foco disponível',
-  focusRed: 'Desconto de foco da sua spec (%)', focusRedHint: 'Compare o foco que o jogo mostra com o base: o jogo mostra 47 onde o base é 94 → 50.',
+  spec: 'Especialização de refino de madeira (nível 0–100)', specHint: 'Seu nível em cada nó de refino de madeira do Destiny Board. Cada nível corta o foco daquele tier (250 de eficiência) e um pouco o de todos os tiers (30); o custo cai pela metade a cada 10.000 de eficiência.', focusPerPlank: 'Foco por tábua (base {base})',
   dailyBonus: 'Bônus diário de madeira hoje', dailyFor: 'O bônus é de',
   dailyHint: 'Os bônus somam como bônus de produção, não como retorno: 18% + 40% da cidade + 10% do diário = 68%, que devolve 40,5% (55,9% com foco).',
   'set.market': 'Mercado', prices: 'Preços', basisLive: 'Confiar na ordem ao vivo', basisSafe: 'Ignorar ordens fora da curva',

@@ -91,6 +91,7 @@
       <dt><b>{t('profit')}</b></dt><dd class={tone(b.profit)}><b>{u.missing ? '—' : money(b.profit)}</b></dd>
       <dt>{t('perUnit')}</dt><dd>{qty && !u.missing ? money(b.profit / qty) : '—'}</dd>
       <dt>{t('breakEven')}</dt><dd>{u.missing ? '—' : (settings.focus ? money(breakEven(u.costF, u.sellCut)) + ' / ' : '') + money(breakEven(u.costN, u.sellCut))}</dd>
+      <dt>{t('focusPerPlank', { base: money(r.focus) })}</dt><dd>{one(u.focusU)}</dd>
       <dt>{t('focusUsed')}</dt><dd>{settings.focus ? `${money(b.fq * u.focusU)} / ${money(settings.focusAvail)}` : t('none')}</dd>
       <dt>{t('silverPerFocus')}</dt><dd>{one((u.costN - u.costF) / u.focusU)}</dd>
     </dl>

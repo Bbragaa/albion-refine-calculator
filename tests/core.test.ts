@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RECIPES, findRecipe, nameOf } from '../src/core/wood.ts';
+import { RECIPES, findRecipe, focusEfficiency, focusPerPlank, nameOf } from '../src/core/wood.ts';
 import { batch, breakEven, unit, type Ctx, type Prices } from '../src/core/calc.ts';
 import { DEFAULT_SETTINGS, type Settings } from '../src/core/settings.ts';
 
@@ -69,4 +69,21 @@ describe('typed prices', () => {
     expect(half.missing).toBe(true);
     expect(half.low?.missing).toBe(true);
   });
+});
+
+describe('specialization', () => {
+  const none = { 4: 0, 5: 0, 6: 0, 7: 0, 8: 0 };
+  const cedar = findRecipe(5, 0)!;   // base 94 focus
+  it('costs the base focus with no specialization', () => expect(focusPerPlank(cedar, none)).toBe(94));
+  it('gives 280 efficiency per level on the tier itself and 30 per level on the others', () => {
+    expect(focusEfficiency(5, { ...none, 5: 100 })).toBe(28000);
+    expect(focusEfficiency(6, { ...none, 5: 100 })).toBe(3000);
+    expect(focusPerPlank(cedar, { ...none, 5: 100 })).toBeCloseTo(94 * 0.5 ** 2.8, 9);   // ≈ 13.5
+  });
+  it('reaches the wiki maximum of 40,000 with every node at 100: a sixteenth of the base', () => {
+    const max = { 4: 100, 5: 100, 6: 100, 7: 100, 8: 100 };
+    expect(focusEfficiency(5, max)).toBe(40000);
+    expect(focusPerPlank(cedar, max)).toBeCloseTo(94 / 16, 9);
+  });
+  it('leaves T2–T3 at the base cost', () => expect(focusPerPlank(findRecipe(3, 0)!, { 4: 100, 5: 100, 6: 100, 7: 100, 8: 100 })).toBe(31));
 });

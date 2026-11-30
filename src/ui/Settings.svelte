@@ -28,9 +28,6 @@
 
   <section class="card">
     <h2>{t('set.market')}</h2>
-    <span class="label">{t('prices')}</span>
-    <Seg label={t('prices')} bind:value={settings.basis} options={[['live', t('basisLive')], ['safe', t('basisSafe')]]} />
-    <p class="hint">{t('basisHint')}</p>
     <span class="label">{t('buying')}</span>
     <Seg label={t('buying')} bind:value={settings.buyMode} options={[['direct', t('instantBuy')], ['order', t('buyOrder')]]} />
     <span class="label">{t('selling')}</span>

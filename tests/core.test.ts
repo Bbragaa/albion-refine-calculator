@@ -1,19 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { findRecipe } from '../src/core/game.ts';
-import { batch, breakEven, inLine, quote, trustworthy, unit, type Ctx } from '../src/core/calc.ts';
-import { emptyMarket, mergeHistory, type Market, type PricePoint } from '../src/core/market.ts';
+import { batch, breakEven, unit, type Ctx, type Prices } from '../src/core/calc.ts';
 import { DEFAULT_SETTINGS, type Settings } from '../src/core/settings.ts';
 
-const now = Math.round(Date.now() / 60000);
-const pp = (sell: number, buy = 0): PricePoint => ({ sell, sellTs: now, buy, buyTs: now });
-function ctx(prices: Record<string, Record<string, PricePoint>>, s: Partial<Settings> = {}, volume: Market['volume'] = {}): Ctx {
-  return { m: { ...emptyMarket(), prices, volume }, s: { ...DEFAULT_SETTINGS, ...s }, ovr: {} };
-}
+const ctx = (prices: Prices, s: Partial<Settings> = {}): Ctx => ({ s: { ...DEFAULT_SETTINGS, ...s }, prices });
 
 describe('worked example from the Albion Online Grind refining guide', () => {
   // 100 Steel Bars in Thetford, usage fee 960, Iron Ore 150, Bronze Bar 100, sold at 250 with a premium sell order
   const c = ctx(
-    { T4_ORE: { Thetford: pp(150) }, T3_METALBAR: { Thetford: pp(100) }, T4_METALBAR: { Thetford: pp(250) } },
+    { 'T4_ORE@Thetford:buy': 150, 'T3_METALBAR@Thetford:buy': 100, 'T4_METALBAR@Thetford:sell': 250 },
     { fees: { Thetford: 960 }, daily: 0 },
   );
   const u = unit(c, findRecipe('ore', 4, 0)!, 'Thetford', 'Thetford', 'Thetford');
@@ -35,7 +30,7 @@ describe('worked example from the Albion Online Grind refining guide', () => {
 
 describe('enchanted stone', () => {
   it('makes 4 plain blocks per craft at .2, so a quarter of the raw and focus per block', () => {
-    const c = ctx({ 'T4_ROCK_LEVEL2@2': { Bridgewatch: pp(10) } });
+    const c = ctx({});
     const r = findRecipe('rock', 4, 2)!;
     const u = unit(c, r, 'Bridgewatch', 'Bridgewatch', 'Bridgewatch');
     expect(r.out).toBe('T4_STONEBLOCK');
@@ -45,120 +40,11 @@ describe('enchanted stone', () => {
   });
 });
 
-describe('price falls back to the 7-day average', () => {
-  const noOrders = (s: Partial<Settings>) => ctx(
-    { T3_METALBAR: { Thetford: pp(0, 0) } },
-    s,
-    { T3_METALBAR: { Thetford: { perDay: 500, avg: 245 } } },
-  );
-  it('uses the average when you place your own order and nobody else has one', () => {
-    const q = quote(noOrders({ buyMode: 'order' }), 'T3_METALBAR', 'Thetford', 'buy');
-    expect(q?.p).toBe(245);
-    expect(q?.avgFallback).toBe(true);
-    expect(q?.missing).toBeUndefined();
-  });
-  it('has no price for an instant trade when the other side has no orders', () => {
-    expect(quote(noOrders({ buyMode: 'direct' }), 'T3_METALBAR', 'Thetford', 'buy')).toBeNull();
-    expect(quote(noOrders({ sellMode: 'direct' }), 'T3_METALBAR', 'Thetford', 'sell')).toBeNull();
-  });
-  it('still reports missing when there is no price and no average either', () => {
-    expect(quote(ctx({}), 'T3_METALBAR', 'Thetford', 'buy')).toBeNull();
-  });
-});
-
-describe('a batch is priced at the live order, whatever its size', () => {
-  // default buyMode is 'direct', so a 'buy' quote reads the sell-order price (pp's first argument)
-  const marketOf = (live: number, avg: number) => ctx({ T4_ORE: { Thetford: pp(live) } }, {}, { T4_ORE: { Thetford: { perDay: 1000, avg } } });
-
-  it('uses a price in line with its average as is, live or safe', () => {
-    const c = marketOf(105, 100);
-    expect(quote({ ...c, s: { ...c.s, basis: 'live' } }, 'T4_ORE', 'Thetford', 'buy')?.p).toBe(105);
-    expect(quote({ ...c, s: { ...c.s, basis: 'safe' } }, 'T4_ORE', 'Thetford', 'buy')?.p).toBe(105);
-  });
-  it('live keeps an outlier price but flags it; safe swaps it for the 7-day average', () => {
-    const c = marketOf(50, 100);   // 50% off: not trusted
-    const live = quote({ ...c, s: { ...c.s, basis: 'live' } }, 'T4_ORE', 'Thetford', 'buy')!;
-    expect(live.p).toBe(50);
-    expect(trustworthy(live)).toBe(false);
-    expect(quote({ ...c, s: { ...c.s, basis: 'safe' } }, 'T4_ORE', 'Thetford', 'buy')?.p).toBe(100);
-  });
-});
-
-describe('market history', () => {
-  const now = Date.parse('2026-11-28T12:00:00Z');
-  const day = (d: string, item_count: number, avg_price: number) => ({ timestamp: d + 'T00:00:00', item_count, avg_price });
-  const rows = [
-    { item_id: 'T4_ORE', location: 'Thetford', data: [
-      day('2026-10-01', 50, 90),                                              // older than 28 days: ignored
-      day('2026-11-20', 1, 1000),                                             // one odd day
-      ...['21', '22', '23', '24', '25', '26', '27'].map(d => day('2026-11-' + d, 10, 100)),
-      day('2026-11-28', 99, 500),                                             // today is partial: ignored
-    ] },
-    { item_id: 'T4_ORE', location: 'Thetford', data: [day('2026-11-27', 10, 120)] },   // another quality, same day
-  ];
-  const m = emptyMarket();
-  mergeHistory(m, rows, now);
-  const v = m.volume.T4_ORE.Thetford;
-
-  it('sums qualities per day and keeps only full days in range', () => {
-    expect(v.perDay).toBe(11);      // (6 × 10 + 20) / 7
-    expect(v.avg).toBe(103);        // (6 × 10 × 100 + 20 × 110) / 80 = 102.5
-    expect(v.days).toBe(7);
-  });
-  it('shrugs off one odd day in the median and MAD', () => {
-    expect(v.median).toBe(100);
-    expect(v.mad).toBe(0);
-  });
-});
-
-describe('outlier test adapts to each market', () => {
-  const vp = (median: number, mad: number) => ({ perDay: 1000, avg: median, days: 7, median, mad });
-  it('flags 15% off on a stable market but not on a volatile one', () => {
-    expect(inLine(115, vp(100, 1))).toBe(false);    // band: max(3 × 1.4826 × 1, 10) = 10
-    expect(inLine(115, vp(100, 5))).toBe(true);     // band: 3 × 1.4826 × 5 = 22.2
-  });
-  it('never gets tighter than ±10% of the average', () => {
-    expect(inLine(109, vp(100, 0))).toBe(true);
-    expect(inLine(111, vp(100, 0))).toBe(false);
-  });
-  it('falls back to ±30% of the 7-day average without 28-day stats', () => {
-    expect(inLine(125, { perDay: 10, avg: 100 })).toBe(true);
-    expect(inLine(135, { perDay: 10, avg: 100 })).toBe(false);
-  });
-  it('follows a market that has moved: centred on the 7-day average, not the 28-day median', () => {
-    const moved = { perDay: 1000, avg: 120, days: 7, median: 100, mad: 3 };   // traded at ~100 for weeks, ~120 this week
-    expect(inLine(118, moved)).toBe(true);
-    expect(inLine(150, moved)).toBe(false);
-  });
-});
-
-describe('sell orders start no higher than where the item trades', () => {
-  // the Basalt case: the lowest ask (8,449) passes the outlier test on a volatile item, but trades sit lower (7-day avg 6,926)
-  const v = { perDay: 500, avg: 6926, days: 7, median: 7204, mad: 389.5 };
-  const c = (s: Partial<Settings>) => ctx({ T7_ROCK: { Lymhurst: pp(8449, 6500) } }, s, { T7_ROCK: { Lymhurst: v } });
-
-  it('caps a sell order at the 7-day average and says so', () => {
-    const q = quote(c({ sellMode: 'order' }), 'T7_ROCK', 'Lymhurst', 'sell')!;
-    expect(trustworthy(q)).toBe(true);
-    expect(q.p).toBe(6926);
-    expect(q.capped).toBe(true);
-    expect(q.ts).toBeNull();
-  });
-  it('leaves instant sales at the buy order alone', () => {
-    const q = quote(c({ sellMode: 'direct' }), 'T7_ROCK', 'Lymhurst', 'sell')!;
-    expect(q.p).toBe(6500);
-    expect(q.capped).toBeUndefined();
-  });
-  // the Cedar Planks case: someone pays 1,701 right now, above the 28-day median of 1,549
-  const cedar = (bid: number) => quote(ctx(
-    { T5_PLANKS: { 'Fort Sterling': pp(1770, bid) } }, { sellMode: 'order' },
-    { T5_PLANKS: { 'Fort Sterling': { perDay: 26000, avg: 1534, days: 7, median: 1549, mad: 60 } } },
-  ), 'T5_PLANKS', 'Fort Sterling', 'sell')!;
-  it('never caps a sell order below the top buy order', () => {
-    expect(cedar(1701).p).toBe(1701);
-    expect(cedar(1701).capped).toBe(true);
-  });
-  it('ignores a buy order that is out of line with the history', () => {
-    expect(cedar(5000).p).toBe(1534);
+describe('typed prices', () => {
+  it('leaves the deal missing until every price is typed', () => {
+    const r = findRecipe('ore', 4, 0)!;
+    const half = unit(ctx({ 'T4_ORE@Thetford:buy': 150 }), r, 'Thetford', 'Thetford', 'Thetford');
+    expect(half.missing).toBe(true);
+    expect(half.low?.missing).toBe(true);
   });
 });

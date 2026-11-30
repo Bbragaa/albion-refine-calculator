@@ -1,14 +1,14 @@
 <script lang="ts">
   import { BONUS_CITY, CITIES, RES_KEYS, nameOf, recipesOf, tierLabel, type Recipe, type ResKey } from '../core/game.ts';
-  import { BEST, batch, breakEven, rounds, steady, trustworthy, unit, type Quote } from '../core/calc.ts';
-  import { calc, ctx, overrides, settings, t, ui } from '../lib/state.svelte.ts';
-  import { age, money, one, pct, signed, tone } from '../lib/format.ts';
+  import { BEST, batch, breakEven, rounds, unit, type Quote } from '../core/calc.ts';
+  import { calc, ctx, prices, settings, t, ui } from '../lib/state.svelte.ts';
+  import { money, one, pct, signed, tone } from '../lib/format.ts';
   import NumInput from './NumInput.svelte';
   import Seg from './Seg.svelte';
 
   const recipes = $derived(recipesOf(calc.res));
   const r = $derived(recipes.find(x => x.t === calc.t && x.e === calc.e) ?? recipes[0]);
-  const city = (opt: string) => (opt === '=' ? refineCity : opt);
+  const city = (opt: string) => (opt === '=' || opt === BEST ? refineCity : opt);
   const refineCity = $derived(calc.refine === BEST ? BONUS_CITY[calc.res] : calc.refine);
   const qty = $derived(Math.max(0, Math.floor(calc.qty || 0)));
   const u = $derived(unit(ctx(), r, refineCity, city(calc.buy), city(calc.sell)));
@@ -23,8 +23,7 @@
   const canMake = $derived(!!make && !make.raw.missing && !make.low?.missing && !!u.low && !u.low.missing);
 
   const outName = (x: Recipe) => x.amount > 1 ? `${nameOf(x.out, ui.lang)} ← ${nameOf(x.raw, ui.lang)}` : nameOf(x.out, ui.lang);
-  const cityOptions = (side: 'buy' | 'sell'): [string, string][] =>
-    [['=', t('sameAsRefine')], [BEST, side === 'buy' ? t('cheapestCity') : t('bestCity')], ...CITIES.map(c => [c, c] as [string, string])];
+  const cityOptions: [string, string][] = $derived([['=', t('sameAsRefine')], ...CITIES.map(c => [c, c] as [string, string])]);
 
   function pickRes(res: ResKey) {
     calc.res = res;
@@ -36,7 +35,7 @@
     calc.t = tt; calc.e = ee;
   }
   function setPrice(q: Quote, v: number | null) {
-    if (v === null) delete overrides[q.key]; else overrides[q.key] = v;
+    if (v === null) delete prices[q.key]; else prices[q.key] = v;
   }
   const useAllFocus = () => { settings.focus = true; calc.qty = Math.floor(settings.focusAvail / u.focusU); };
 </script>
@@ -45,19 +44,8 @@
   <div class="row price">
     <label for={q.key}>{label}<small>{t(side === 'buy' ? 'buyIn' : 'sellIn', { city: q.city })}</small></label>
     <div class="pricebox">
-      <NumInput id={q.key} min="0" value={q.missing ? null : Math.round(q.p)} onvalue={v => setPrice(q, v)} />
-      <small>
-        {#if q.missing}<span class="old">{t('noData')}</span>
-        {:else if q.avgFallback}<span class="old">{t('avgFallback')}</span>
-        {:else if q.capped}<span class="stale">{t('capped')}</span>
-        {:else if q.manual}{t('yourPrice')} · <button type="button" class="link" onclick={() => delete overrides[q.key]}>{t('useMarket')}</button>
-        {:else}
-          <span class={age(q.ts).cls}>{age(q.ts).txt}</span>
-          {#if !trustworthy(q)} · <span class="old">{t('unreliable')}</span>{/if}
-          {#if !steady(q)} · <span class="stale">{t('fewDays', { n: q.days ?? 0 })}</span>{/if}
-        {/if}
-        {#if q.avg && !q.avgFallback} · {t('avg7', { p: money(q.avg) })}{/if}
-      </small>
+      <NumInput id={q.key} min="0" value={q.missing ? null : q.p} onvalue={v => setPrice(q, v)} />
+      {#if q.missing}<small class="old">{t('noData')}</small>{/if}
     </div>
   </div>
 {/snippet}
@@ -74,7 +62,7 @@
       <NumInput min="0" value={calc.qty} onvalue={v => (calc.qty = v ?? 0)} />
     </label>
     <label class="field">{t('buyCity')}
-      <select bind:value={calc.buy}>{#each cityOptions('buy') as [v, l] (v)}<option value={v}>{l}</option>{/each}</select>
+      <select bind:value={calc.buy}>{#each cityOptions as [v, l] (v)}<option value={v}>{l}</option>{/each}</select>
     </label>
     <label class="field">{t('refineCity')}
       <select bind:value={calc.refine}>
@@ -83,7 +71,7 @@
       </select>
     </label>
     <label class="field">{t('sellCity')}
-      <select bind:value={calc.sell}>{#each cityOptions('sell') as [v, l] (v)}<option value={v}>{l}</option>{/each}</select>
+      <select bind:value={calc.sell}>{#each cityOptions as [v, l] (v)}<option value={v}>{l}</option>{/each}</select>
     </label>
   </div>
   <p class="hint">

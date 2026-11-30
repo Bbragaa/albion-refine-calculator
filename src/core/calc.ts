@@ -1,94 +1,22 @@
-// The refining math. Pure functions: market + settings + your typed prices in, numbers out.
-import { BONUS_CITY, RING, type Recipe } from './game.ts';
-import type { Market, VolumePoint } from './market.ts';
+// The refining math. Pure functions: settings + the prices you typed, numbers out.
+import { BONUS_CITY, type Recipe } from './game.ts';
 import { DEFAULT_FEE, type Settings } from './settings.ts';
 
 export type Side = 'buy' | 'sell';
-/** Prices you typed, keyed by priceKey(); they win over the market. */
-export type Overrides = Record<string, number>;
-export interface Ctx { m: Market; s: Settings; ovr: Overrides }
+/** Prices you typed, keyed by priceKey(). */
+export type Prices = Record<string, number>;
+export interface Ctx { s: Settings; prices: Prices }
 
-export interface Quote {
-  p: number; city: string; key: string;
-  ts: number | null;            // epoch minutes the price was seen; null when you typed it
-  perDay: number; avg: number;  // 7-day sales volume and average price in that city
-  days?: number;                // how many of the last 7 days it traded there (unknown in older cached data)
-  manual?: boolean; missing?: boolean;
-  avgFallback?: boolean;        // no live order to read right now; p is the 7-day average instead
-  trusted?: boolean;            // the price as read looks like the real market (inLine)
-  capped?: boolean;             // a sell order priced above where the item trades; p starts from the 7-day average or the top buy order
-}
-
-/**
- * Does a live price look like this market's own history? Within 3 robust standard deviations (1.4826 × the
- * 28-day MAD) of the 7-day average, never tighter than ±10%; ±30% for prices cached without a MAD. Centred on
- * the 7-day average, not the 28-day median: the median lags a market that has moved and flagged one real price
- * in five after a ±10% move (docs/STUDY.md §2).
- */
-export function inLine(p: number, v?: VolumePoint): boolean {
-  if (!v?.avg) return false;
-  const width = v.mad === undefined ? 0.3 * v.avg : Math.max(3 * 1.4826 * v.mad, 0.1 * v.avg);
-  return Math.abs(p - v.avg) <= width;
-}
+export interface Quote { p: number; city: string; key: string; missing?: boolean }
 
 export const BEST = 'best';
 export const priceKey = (id: string, city: string, side: Side) => `${id}@${city}:${side}`;
-const none = (id: string, city: string, side: Side): Quote =>
-  ({ p: 0, city, key: priceKey(id, city, side), ts: null, perDay: 0, avg: 0, missing: true });
 
-/**
- * The price you'd pay (buy) or get (sell) for one unit in a city. Batch size doesn't move it: the backtest found
- * no sign of price impact in daily data (docs/STUDY.md §4), and batches are already capped at your share of the
- * market (deals.ts `sellable()`).
- */
-export function quote(ctx: Ctx, id: string, city: string, side: Side): Quote | null {
-  const v = ctx.m.volume[id]?.[city];
-  const base = { city, key: priceKey(id, city, side), perDay: v?.perDay ?? 0, avg: v?.avg ?? 0, days: v?.days };
-  if (base.key in ctx.ovr) return { ...base, p: ctx.ovr[base.key], ts: null, manual: true };
-  const d = ctx.m.prices[id]?.[city];
-  const fromSellOrders = side === 'buy' ? ctx.s.buyMode === 'direct' : ctx.s.sellMode === 'order';
-  const raw = d ? (fromSellOrders ? d.sell : d.buy) : 0;
-  const rawTs = d ? (fromSellOrders ? d.sellTs : d.buyTs) : null;
-  const instant = side === 'buy' ? ctx.s.buyMode === 'direct' : ctx.s.sellMode === 'direct';
-  let anchor: number, trusted: boolean, avgFallback = false;
-  if (raw > 0) {
-    // "safe" never anchors on a single order that's out of line with the item's history
-    trusted = inLine(raw, v);
-    anchor = ctx.s.basis === 'safe' && !trusted ? (base.avg || raw) : raw;
-  } else if (!instant && base.avg > 0) {
-    // no live order right now (common for buy orders): when you place your own order, the 7-day average is a
-    // fair guess at where it fills; an instant trade has nothing to trade against
-    anchor = base.avg; trusted = base.perDay > 0; avgFallback = true;
-  } else return null;
-  // a sell order fills where the item actually trades, not at the lowest ask: a thin top of the book can sit far
-  // above the trades and still pass inLine() on a volatile item, so never start a sell order above the 7-day
-  // average (the anchor with the least bias after a move, docs/STUDY.md §1). But never below the top buy order
-  // either (when it's in line): you could sell to it right now
-  const bid = d?.buy && inLine(d.buy, v) ? d.buy : 0;
-  const cap = side === 'sell' && !instant ? Math.max(base.avg, bid) : 0;
-  const capped = cap > 0 && anchor > cap;
-  if (capped) anchor = cap;
-  const ts = !avgFallback && anchor === raw ? rawTs : null;   // "this exact number was seen live at this time"
-  return { ...base, p: anchor, ts, trusted, ...(avgFallback ? { avgFallback } : {}), ...(capped ? { capped } : {}) };
+/** The price you typed for one unit of an item in a city, or missing until you type it. */
+export function quote(ctx: Ctx, id: string, city: string, side: Side): Quote {
+  const key = priceKey(id, city, side), p = ctx.prices[key];
+  return p === undefined ? { p: 0, city, key, missing: true } : { p, city, key };
 }
-
-/** Like quote(), but never null, and city BEST picks the best price on the safe ring. */
-export function pick(ctx: Ctx, id: string, city: string, side: Side): Quote {
-  if (city !== BEST) return quote(ctx, id, city, side) ?? none(id, city, side);
-  let best: Quote | null = null;
-  for (const c of RING) {
-    const q = quote(ctx, id, c, side);
-    if (q && (!best || (side === 'buy' ? q.p < best.p : q.p > best.p))) best = q;
-  }
-  return best ?? none(id, RING[0], side);
-}
-
-/** Trades on most days: at least 5 of the last 7. Unknown (older cached data) counts as steady. */
-export const MIN_DAYS = 5;
-export const steady = (q: Quote) => !!q.manual || (q.days ?? MIN_DAYS) >= MIN_DAYS;
-
-/** A price you typed, or one that looked like the real market when it was read (see quote()). */
-export const trustworthy = (q: Quote) => !!q.manual || !!q.trusted;
 
 /** Per-unit economics of one recipe. */
 export interface Unit {
@@ -126,11 +54,11 @@ export function economics(ctx: Ctx, r: Recipe, refine: string, raw: Quote, low: 
   };
 }
 
-/** Per-unit economics with prices from the market (or your overrides). */
+/** Per-unit economics with the prices you typed. */
 export function unit(ctx: Ctx, r: Recipe, refine: string, buyCity: string, sellCity: string): Unit {
   const fee = ctx.s.buyMode === 'order' ? 0.025 : 0;
   return economics(ctx, r, refine,
-    pick(ctx, r.raw, buyCity, 'buy'), r.low ? pick(ctx, r.low, buyCity, 'buy') : null, pick(ctx, r.out, sellCity, 'sell'), fee, fee);
+    quote(ctx, r.raw, buyCity, 'buy'), r.low ? quote(ctx, r.low, buyCity, 'buy') : null, quote(ctx, r.out, sellCity, 'sell'), fee, fee);
 }
 
 export interface Batch { qty: number; fq: number; nq: number; invest: number; profit: number; used: number }

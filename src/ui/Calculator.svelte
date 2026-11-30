@@ -1,6 +1,6 @@
 <script lang="ts">
   import { BONUS_CITY, CITIES, RES_KEYS, nameOf, recipesOf, tierLabel, type Recipe, type ResKey } from '../core/game.ts';
-  import { BEST, batch, breakEven, haul, haulWith, rounds, steady, trustworthy, unit, type Quote } from '../core/calc.ts';
+  import { BEST, batch, breakEven, rounds, steady, trustworthy, unit, type Quote } from '../core/calc.ts';
   import { calc, ctx, overrides, settings, t, ui } from '../lib/state.svelte.ts';
   import { age, money, one, pct, signed, tone } from '../lib/format.ts';
   import NumInput from './NumInput.svelte';
@@ -13,13 +13,10 @@
   const qty = $derived(Math.max(0, Math.floor(calc.qty || 0)));
   const u = $derived(unit(ctx(), r, refineCity, city(calc.buy), city(calc.sell)));
   const b = $derived(batch(u, qty));
-  const h = $derived(haul(ctx(), u, b));
-  const profit = $derived(b.profit - h.pieCost - h.tpCost);
-  const invest = $derived(b.invest + h.pieCost + h.tpCost);
-  // is it worth loading past 100%? compare both ways regardless of the current setting
-  const hNormal = $derived(haulWith(ctx(), u, b, false));
-  const hOver = $derived(haulWith(ctx(), u, b, true));
-  const perHour = (hh: typeof h) => (hh.hours > 0 ? `${money((b.profit - hh.pieCost - hh.tpCost) / hh.hours)}/h` : '—');
+  const profit = $derived(b.profit);
+  const invest = $derived(b.invest);
+  const nRaw = $derived(Math.ceil(b.used * u.rawQ));
+  const nLow = $derived(Math.ceil(b.used * u.lowQ));
   // stacked refining: what the lower-tier input costs if you refine it yourself here
   const lowerRecipe = $derived(r.low ? recipes.find(x => x.out === r.low) : undefined);
   const make = $derived(lowerRecipe ? unit(ctx(), lowerRecipe, refineCity, city(calc.buy), city(calc.sell)) : null);
@@ -42,9 +39,6 @@
     if (v === null) delete overrides[q.key]; else overrides[q.key] = v;
   }
   const useAllFocus = () => { settings.focus = true; calc.qty = Math.floor(settings.focusAvail / u.focusU); };
-  const tripTxt = (far: boolean, n: number, steps: number) => !far ? t('sameCity')
-    : !h.safe ? t('offRing')
-    : t('trips', { n, hop: t(steps === 1 ? 'nextDoor' : 'farSide'), min: steps * settings.stepMin });
 </script>
 
 {#snippet priceRow(label: string, q: Quote, side: 'buy' | 'sell')}
@@ -122,14 +116,13 @@
     </div>
   </div>
   <ul class="shop">
-    <li>{t('buyLine', { n: money(h.nRaw), item: nameOf(r.raw, ui.lang), city: u.raw.city })}</li>
-    {#if r.low && u.low}<li>{t('buyLine', { n: money(h.nLow), item: nameOf(r.low, ui.lang), city: u.low.city })}</li>{/if}
+    <li>{t('buyLine', { n: money(nRaw), item: nameOf(r.raw, ui.lang), city: u.raw.city })}</li>
+    {#if r.low && u.low}<li>{t('buyLine', { n: money(nLow), item: nameOf(r.low, ui.lang), city: u.low.city })}</li>{/if}
     <li>{t('stepRefine', { n: money(qty), city: refineCity })}</li>
     <li>{t('sellLine', { n: money(qty), item: nameOf(r.out, ui.lang), city: u.out.city })}</li>
     <li class="muted">{t('roundsLine', { n: rounds(b), out: nameOf(r.out, ui.lang), q: money(qty) })}</li>
   </ul>
   {#if settings.focus && b.nq > 0}<p class="warn">{t('focusShort', { f: money(b.fq), n: money(b.nq), rrr: pct(u.rrrN) })}</p>{/if}
-  {#if h.longLeg}<p class="warn">{t('pieWarn')}</p>{/if}
 </section>
 
 <details class="card math">
@@ -139,8 +132,6 @@
       <dt>{t('returnRate')}</dt><dd>{settings.focus ? pct(u.rrrF) + ' / ' : ''}{pct(u.rrrN)}</dd>
       <dt>{t('materials')}</dt><dd>{money(b.used * u.matGross)}</dd>
       <dt>{t('stationFee', { fee: money(settings.fees[refineCity] ?? 960) })}</dt><dd>{money(qty * u.fee)}</dd>
-      {#if h.pies}<dt>{t('pies', { n: h.pies })}</dt><dd>{money(h.pieCost)}</dd>{/if}
-      {#if h.tpCost}<dt>{t('tpBackCost', { n: h.tIn + h.tOut })}</dt><dd>{money(h.tpCost)}</dd>{/if}
       <dt><b>{t('youSpend')}</b></dt><dd><b>{money(invest)}</b></dd>
       <dt>{t('saleValue')}</dt><dd>{money(qty * u.out.p)}</dd>
       <dt>{t('marketFees', { p: pct(u.sellCut) })}</dt><dd>−{money(qty * u.out.p * u.sellCut)}</dd>
@@ -150,19 +141,6 @@
       <dt>{t('breakEven')}</dt><dd>{u.missing ? '—' : (settings.focus ? money(breakEven(u.costF, u.sellCut)) + ' / ' : '') + money(breakEven(u.costN, u.sellCut))}</dd>
       <dt>{t('focusUsed')}</dt><dd>{settings.focus ? `${money(b.fq * u.focusU)} / ${money(settings.focusAvail)}` : t('none')}</dd>
       <dt>{t('silverPerFocus')}</dt><dd>{one((u.costN - u.costF) / u.focusU)}</dd>
-    </dl>
-    <dl>
-      <dt>{t('materialsWeigh')}{h.backpack ? ` (${t('backpackOn')})` : ''}</dt><dd>{money(h.inKg)} kg</dd>
-      <dt>{u.raw.city} → {refineCity}</dt><dd>{tripTxt(h.buyFar, h.tIn, h.sIn)}</dd>
-      <dt>{t('outputWeighs')}</dt><dd>{money(h.outKg)} kg</dd>
-      <dt>{refineCity} → {u.out.city}</dt><dd>{tripTxt(h.sellFar, h.tOut, h.sOut)}</dd>
-      {#if h.cap > 0}<dt>{t('oneTrip')}</dt><dd>{money(Math.floor(h.sets * u.rawQ))} + {money(Math.floor(h.sets * u.lowQ))}</dd>
-      {:else if h.buyFar || h.sellFar}<dt class="stale">{t('setMaxLoad')}</dt><dd></dd>{/if}
-      <dt>{t('stacks')}</dt><dd>{Math.ceil(h.nRaw / 999) + Math.ceil(h.nLow / 999)} / {Math.ceil(qty / 999)}</dd>
-      {#if h.cap > 0 && (h.tIn > 0 || h.tOut > 0)}
-        <dt>{t('loadNormal')}</dt><dd>{#if !settings.over}<b>{perHour(hNormal)}</b>{:else}{perHour(hNormal)}{/if}</dd>
-        <dt>{t('loadOver')}</dt><dd>{#if settings.over}<b>{perHour(hOver)}</b>{:else}{perHour(hOver)}{/if}</dd>
-      {/if}
     </dl>
   </div>
 </details>

@@ -1,9 +1,7 @@
 <script lang="ts">
   import { RES_KEYS, RING, type ResKey } from '../core/game.ts';
   import { DEFAULT_SETTINGS } from '../core/settings.ts';
-  import { capacity } from '../core/calc.ts';
   import { settings, t } from '../lib/state.svelte.ts';
-  import { money } from '../lib/format.ts';
   import Num from './Num.svelte';
   import Seg from './Seg.svelte';
   import Toggle from './Toggle.svelte';
@@ -43,30 +41,5 @@
     <p class="hint">{t('feesHint')}</p>
   </section>
 
-  <section class="card">
-    <h2>{t('set.transport')}</h2>
-    <Num label={t('maxLoad')} bind:value={settings.maxLoad} step={10} />
-    <p class="hint">{t('maxLoadHint')}</p>
-    <Num label={t('gearKg')} bind:value={settings.gearKg} step={10} />
-    <p class="hint">{t('gearHint')}</p>
-    <Toggle bind:checked={settings.pie} label={t('pie')} />
-    <Num label={t('pieCost')} bind:value={settings.pieCost} step={100} />
-    <Toggle bind:checked={settings.over} label={t('overload')} />
-    <p class="hint">{capacity(settings) > 0 ? t('capNote', { kg: money(capacity(settings)) }) : t('setMaxLoad')}</p>
-    <Toggle bind:checked={settings.tpBack} label={t('tpBack')} />
-    <Num label={t('tpCost')} bind:value={settings.tpCost} step={1000} />
-    <p class="hint">{t('tpBackHint')}</p>
-    <span class="label">{t('backpacks')}</span>
-    <div class="bp-grid">
-      {#each RES_KEYS as k (k)}
-        <label>{t(`res.${k}`)}
-          <select bind:value={settings.backpacks[k]}>{#each [0, 4, 5, 6, 7, 8] as tier (tier)}<option value={tier}>{tier ? 'T' + tier : '—'}</option>{/each}</select>
-        </label>
-      {/each}
-    </div>
-    <p class="hint">{t('backpackHint')}</p>
-    <Num label={t('stepMin')} bind:value={settings.stepMin} />
-    <p class="hint">{t('ringHint')}</p>
-  </section>
 </div>
 <button type="button" class="btn ghost" onclick={reset}>{t('resetSettings')}</button>

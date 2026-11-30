@@ -29,22 +29,12 @@ export const CITIES = ['Bridgewatch', 'Caerleon', 'Fort Sterling', 'Lymhurst', '
 /** Royal cities in safe-zone order; each borders the next and the last borders the first. */
 export const RING = ['Fort Sterling', 'Lymhurst', 'Bridgewatch', 'Martlock', 'Thetford'];
 
-/** City steps between two cities on the safe ring: 0 same city, 1 neighbors, 2 far side, null off the ring. */
-export function steps(a: string, b: string): number | null {
-  if (a === b) return 0;
-  const i = RING.indexOf(a), j = RING.indexOf(b);
-  if (i < 0 || j < 0) return null;
-  return Math.min(Math.abs(i - j), RING.length - Math.abs(i - j));
-}
-
 export const RECIPES = data.recipes as Recipe[];
 export const recipesOf = (res: ResKey) => RECIPES.filter(r => r.res === res);
 export const findRecipe = (res: ResKey, t: number, e: number) => RECIPES.find(r => r.res === res && r.t === t && r.e === e);
 export const ALL_IDS = [...new Set(RECIPES.flatMap(r => [r.raw, r.out, ...(r.low ? [r.low] : [])]))];
 
-const WEIGHTS = data.weights as Record<string, number>;
 const NAMES = data.names as Record<string, string[]>;   // [English, Portuguese]
-export const weightOf = (id: string) => WEIGHTS[id] ?? 0;
 export const nameOf = (id: string, lang: Lang) => NAMES[id]?.[lang === 'pt' ? 1 : 0] ?? id;
 /** "T4.1" style label. */
 export const tierLabel = (t: number, e: number) => 'T' + t + (e ? '.' + e : '');
